@@ -1,0 +1,109 @@
+export interface User {
+    id: number;
+    name: string;
+    email: string;
+    username?: string | null;
+    avatar_path?: string | null;
+    email_verified_at: string | null;
+    onboarded_at?: string | null;
+}
+
+export interface Team {
+    id: number;
+    owner_id: number;
+    name: string;
+    slug: string;
+}
+
+export interface TeamMember {
+    id: number;
+    team_id: number;
+    user_id: number;
+    role: string;
+    user?: User;
+    team?: Team;
+}
+
+export interface Invitation {
+    id: number;
+    team_id: number;
+    email: string;
+    role: string;
+    expires_at: string;
+    created_at: string;
+}
+
+export interface Comment {
+    id: number;
+    incident_id: number;
+    user_id: number;
+    body: string;
+    created_at: string;
+    user?: User;
+}
+
+export interface Activity {
+    id: number;
+    incident_id: number;
+    user_id: number;
+    action: string;
+    description: string;
+    created_at: string;
+    user?: User;
+}
+
+export interface UserNotification {
+    id: number;
+    type: string;
+    message: string;
+    url: string | null;
+    read_at: string | null;
+    created_at: string;
+}
+
+export interface APIToken {
+    id: number;
+    name: string;
+    last_used_at: string | null;
+    created_at: string;
+}
+
+export interface Incident {
+    id: number;
+    team_id: number;
+    user_id: number;
+    assignee_id: number | null;
+    title: string;
+    description: string;
+    category: string;
+    severity: string;
+    status: string;
+    acknowledged_at: string | null;
+    resolved_at: string | null;
+    closed_at: string | null;
+    sla_due_at: string | null;
+    created_at: string;
+    updated_at: string;
+    user?: User;
+    assignee?: User;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+}
+
+export interface SharedProps {
+    name: string;
+    status: string | null;
+    token?: string | null;
+    auth: { user: User | null };
+    errors: Record<string, string>;
+    currentTeam?: Team;
+    myTeams?: TeamMember[];
+    unreadNotifications?: number;
+    [key: string]: unknown;
+}

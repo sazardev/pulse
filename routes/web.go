@@ -1,0 +1,108 @@
+package routes
+
+import (
+	"net/http"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"app/handlers/comments"
+	"app/handlers/home"
+	"app/handlers/incidentassignments"
+	"app/handlers/incidents"
+	"app/handlers/incidentstatuses"
+	"app/handlers/invitationacceptances"
+	"app/handlers/invitations"
+	"app/handlers/members"
+	"app/handlers/notifications"
+	"app/handlers/onboarding"
+	"app/handlers/passwords"
+	"app/handlers/registrations"
+	"app/handlers/sessions"
+	"app/handlers/settings"
+	"app/handlers/teams"
+	"app/handlers/teamswitches"
+	"app/handlers/tokens"
+	"app/handlers/verification"
+	teamctx "app/support/teams"
+)
+
+func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/", home.Show)
+
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", sessions.Create).Name("login")
+		route.Post("/login", sessions.Store)
+		route.Get("/register", registrations.Create).Name("register")
+		route.Post("/register", registrations.Store)
+		route.Get("/forgot-password", passwords.ShowForgotPassword)
+		route.Post("/forgot-password", passwords.SendResetLink)
+		route.Get("/reset-password/{token}", passwords.ShowResetPassword).Name("password.reset")
+		route.Post("/reset-password", passwords.ResetPassword)
+	})
+
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/email/verify", verification.Notice).Name("verification.notice")
+		route.Post("/email/verification-notification", verification.Resend)
+		route.Get("/email/verify/{id}/{hash}", verification.Verify).Name("verification.verify")
+
+		route.Post("/logout", sessions.Destroy).Name("logout")
+
+		route.Get("/teams", teams.Index)
+		route.Get("/teams/create", teams.Create)
+		route.Post("/teams", teams.Store)
+		route.Post("/teams/{team}/switch", teamswitches.Store).Name("teamswitches.store")
+
+		route.Get("/onboarding", onboarding.Show)
+		route.Post("/onboarding", onboarding.Update)
+
+		route.Get("/notifications", notifications.Index)
+		route.Put("/notifications", notifications.Update)
+		route.Put("/notifications/{notification}", notifications.Destroy).Name("notifications.read")
+
+		route.Post("/settings/avatar", settings.UpdateAvatarHandler)
+		route.Delete("/settings/avatar", settings.DestroyAvatarHandler)
+		route.Get("/settings/profile", settings.Profile)
+		route.Put("/settings/profile", settings.UpdateProfileHandler)
+		route.Get("/settings/security", settings.Security)
+		route.Put("/settings/password", settings.UpdatePasswordHandler)
+		route.Delete("/settings/sessions", settings.DestroySessionsHandler)
+		route.Delete("/settings/account", settings.DestroyAccountHandler)
+		route.Get("/settings/tokens", tokens.Index)
+		route.Post("/settings/tokens", tokens.Store)
+		route.Delete("/settings/tokens/{token}", tokens.Destroy).Name("tokens.destroy")
+
+		route.Get("/invitations/{token}", invitations.Show)
+		route.Post("/invitations/{token}", invitationacceptances.Store)
+		route.Delete("/invitations/{token}", invitationacceptances.Destroy)
+	})
+
+	route.Middleware(auth.Authenticate{}, teamctx.Resolve{}).Group(func(route *routing.Router) {
+		route.Get("/app", incidents.Index).Name("dashboard")
+
+		route.Get("/team", teams.Show)
+		route.Put("/team", teams.Update)
+		route.Delete("/team", teams.Destroy)
+		route.Post("/team/invitations", invitations.Store).Name("invitations.store")
+		route.Delete("/team/invitations/{invitation}", invitations.Destroy).Name("invitations.destroy")
+		route.Put("/team/members/{member}", members.Update).Name("members.update")
+		route.Delete("/team/members/{member}", members.Destroy).Name("members.destroy")
+
+		route.Get("/incidents/create", incidents.Create).Name("incidents.create")
+		route.Post("/incidents", incidents.Store).Name("incidents.store")
+		route.Get("/incidents/{incident}", incidents.Show).Name("incidents.show")
+		route.Get("/incidents/{incident}/edit", incidents.Edit).Name("incidents.edit")
+		route.Put("/incidents/{incident}", incidents.Update).Name("incidents.update")
+		route.Delete("/incidents/{incident}", incidents.Destroy).Name("incidents.destroy")
+		route.Post("/incidents/{incident}/comments", comments.Store).Name("comments.store")
+		route.Post("/incidents/{incident}/status", incidentstatuses.Store).Name("incidentstatuses.store").Name("incidentstatuses.store")
+		route.Post("/incidents/{incident}/assignments", incidentassignments.Store).Name("incidentassignments.store").Name("incidentassignments.store")
+		route.Delete("/incidents/{incident}/assignments", incidentassignments.Destroy).Name("incidentassignments.destroy").Name("incidentassignments.destroy")
+	})
+
+	route.Fallback(func(*web.Request) *web.Response {
+		return web.Abort(http.StatusNotFound)
+	})
+}

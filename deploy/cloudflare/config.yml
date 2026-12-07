@@ -1,0 +1,15 @@
+# Ingress del túnel de Cloudflare (tier gratis).
+# Túnel propio `pulse` (cloudflared), gestionado localmente:
+#   ~/.cloudflared/pulse.yml
+# Servicio de usuario: pulse-tunnel.service
+#
+# La app y Reverb escuchan en localhost; Cloudflare expone el dominio
+# público y termina el TLS en su edge. No se abre ningún puerto.
+tunnel: 622ca7c2-2c0f-461a-8587-4beb5bf52f89
+credentials-file: /home/sazar/.cloudflared/622ca7c2-2c0f-461a-8587-4beb5bf52f89.json
+ingress:
+    - hostname: pulse-ui.sazardev.stream
+      service: http://127.0.0.1:8000
+    - hostname: pulse-socket.sazardev.stream
+      service: http://127.0.0.1:8080
+    - service: http_status:404

@@ -1,0 +1,71 @@
+# Pulse
+
+[![Laravel for Go](https://img.shields.io/badge/Laravel-for%20Go-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/go)
+[![Cloudflare](https://img.shields.io/badge/Cloudflare-Tunnel%20%26%20DNS-F38020?logo=cloudflare&logoColor=white)](https://cloudflare.com)
+[![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
+[![Inertia.js](https://img.shields.io/badge/Inertia.js-3-9553E9?logo=inertia&logoColor=white)](https://inertiajs.com)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
+
+Plataforma multi-equipo de gestión de incidentes en tiempo real construida con **Laravel Go** (beta, `go.laravel.com v0.2.0`) + Inertia + React + TypeScript + Tailwind, expuesta al mundo con **Cloudflare Tunnel**.
+
+Público: https://pulse-ui.sazardev.stream
+
+## Qué incluye
+
+**Producto**
+- Landing pública, onboarding en 3 pasos, tema claro/oscuro y UI responsive.
+- Equipos multi-tenant con roles `owner` / `admin` / `member`, cambio de equipo e invitaciones por email.
+- Incidentes tipo ticket (`INC-0004`) con categoría, severidad, SLA, asignación, ciclo de vida validado (`open → acknowledged → investigating → resolved → closed`, reapertura), timeline de comentarios y actividad.
+- Perfil con foto (subida a storage), username para @menciones, cambio de contraseña, cierre de sesiones y borrado de cuenta.
+- Notificaciones internas (comentarios, asignaciones, menciones) y escalado durable con workflows.
+
+**Seguridad**
+- Sesiones con rate limiting en login y registro, verificación de email firmada, reset de contraseña de un solo uso.
+- API Bearer con tokens hasheados (SHA-256), revocables y con último uso.
+- Aislamiento entre equipos (404 en lugar de 403), políticas por modelo, canales de broadcast privados, CSRF vía Inertia.
+
+## Stack de Laravel Go ejercitado
+
+Routing web/API, middleware propio, contexto de request, auth por sesión + guard Bearer,
+autorización por políticas, validación tipada, modelos y relaciones, migraciones, factories y
+seeders, eventos/listeners, jobs en cola, mailables, notificaciones, workflows durables,
+broadcasting (Reverb en Go + Inertia live props), feature flags, OpenTelemetry, rate limiting,
+URLs firmadas, subida de archivos y storage, y la API de tests (`tests.New`).
+
+## Cómo correrlo
+
+```bash
+laravel migrate --seed --force   # test@example.com / password (+ ana@ y luis@)
+laravel dev                     # servidor + queue worker + Vite
+laravel reverb:start             # WebSockets en otra terminal
+```
+
+## Tests
+
+```bash
+go test ./...                   # 65 tests de comportamiento
+npm run types:check             # TypeScript
+npm run check                   # lint/format del frontend
+go vet ./... && gofmt -l .
+```
+
+## Despliegue
+
+- Servicios de usuario: `pulse-app.service` (app + queue + Reverb) y `pulse-tunnel.service`.
+- `https://pulse-ui.sazardev.stream` → `127.0.0.1:8000`, `wss://pulse-socket.sazardev.stream` → `127.0.0.1:8080`.
+- Config de referencia en `deploy/cloudflare/`.
+
+## Nota
+
+Laravel Go está en beta pre-1.0: las APIs pueden cambiar entre releases. Versión fijada: `go.laravel.com v0.2.0`.
+
+---
+
+<p align="center">
+  <a href="https://laravel.com/go"><img src="https://img.shields.io/badge/Built%20with-Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Built with Laravel"></a>
+  <a href="https://cloudflare.com"><img src="https://img.shields.io/badge/Served%20through-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Served through Cloudflare"></a>
+</p>

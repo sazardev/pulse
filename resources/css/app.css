@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../storage';
+
+@source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+/*
+ * Light theme: remaps the dark zinc palette used across the UI.
+ * The app is written dark-first; this layer flips surfaces and text
+ * when <html data-theme="light"> is set by the theme toggle.
+ */
+[data-theme='light'] {
+    color-scheme: light;
+}
+
+[data-theme='light'] body {
+    background-color: #fafafa;
+    color: #27272a;
+}
+
+[data-theme='light'] .bg-zinc-950 {
+    background-color: #fafafa;
+}
+[data-theme='light'] .bg-zinc-950\/80 {
+    background-color: rgb(250 250 250 / 0.85);
+}
+[data-theme='light'] .bg-zinc-900,
+[data-theme='light'] .bg-zinc-900\/20,
+[data-theme='light'] .bg-zinc-900\/40,
+[data-theme='light'] .bg-zinc-900\/50,
+[data-theme='light'] .bg-zinc-900\/60 {
+    background-color: #ffffff;
+}
+[data-theme='light'] .bg-zinc-800 {
+    background-color: #f4f4f5;
+}
+[data-theme='light'] .bg-zinc-700 {
+    background-color: #d4d4d8;
+}
+[data-theme='light'] .hover\:bg-zinc-900:hover,
+[data-theme='light'] .hover\:bg-zinc-800:hover {
+    background-color: #f4f4f5;
+}
+
+[data-theme='light'] .text-white,
+[data-theme='light'] .text-zinc-100,
+[data-theme='light'] .text-zinc-200 {
+    color: #18181b;
+}
+[data-theme='light'] .text-zinc-300 {
+    color: #3f3f46;
+}
+[data-theme='light'] .text-zinc-400 {
+    color: #52525b;
+}
+[data-theme='light'] .text-zinc-500 {
+    color: #71717a;
+}
+[data-theme='light'] .text-zinc-600 {
+    color: #a1a1aa;
+}
+[data-theme='light'] .hover\:text-zinc-100:hover,
+[data-theme='light'] .hover\:text-zinc-200:hover,
+[data-theme='light'] .hover\:text-white:hover {
+    color: #09090b;
+}
+
+[data-theme='light'] .border-zinc-800,
+[data-theme='light'] .border-zinc-800\/80,
+[data-theme='light'] .border-zinc-800\/60,
+[data-theme='light'] .border-zinc-700 {
+    border-color: #e4e4e7;
+}
+[data-theme='light'] .divide-zinc-800 > :not(:last-child) {
+    border-color: #e4e4e7;
+}
+
+[data-theme='light'] input,
+[data-theme='light'] textarea,
+[data-theme='light'] select {
+    background-color: #ffffff;
+    border-color: #e4e4e7;
+    color: #18181b;
+}
+
+[data-theme='light'] .text-red-400 {
+    color: #dc2626;
+}
+[data-theme='light'] .text-amber-400 {
+    color: #d97706;
+}
+[data-theme='light'] .text-emerald-400 {
+    color: #059669;
+}
+[data-theme='light'] .text-violet-400 {
+    color: #7c3aed;
+}
+[data-theme='light'] .text-orange-400 {
+    color: #ea580c;
+}
+[data-theme='light'] .text-yellow-400 {
+    color: #ca8a04;
+}
+[data-theme='light'] .text-sky-400 {
+    color: #0284c7;
+}
+
+[data-theme='light'] .bg-red-500.text-white {
+    color: #ffffff;
+}
