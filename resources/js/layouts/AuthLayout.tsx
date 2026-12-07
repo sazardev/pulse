@@ -1,13 +1,20 @@
+import { Siren } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 
 import ThemeToggle from '../components/ThemeToggle';
 
-export default function AuthLayout({ title, subtitle, children }: PropsWithChildren<{ title: string; subtitle?: string }>) {
+export default function AuthLayout({
+    title,
+    subtitle,
+    children,
+}: PropsWithChildren<{ title: string; subtitle?: string }>) {
     return (
         <div className="flex min-h-screen flex-col bg-zinc-950 px-4 text-zinc-200">
             <header className="flex items-center justify-between py-4">
                 <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
-                    <span className="flex size-7 items-center justify-center rounded-md bg-red-500/15 text-red-400 ring-1 ring-red-500/30">●</span>
+                    <span className="flex size-7 items-center justify-center rounded-md bg-red-500/15 text-red-400 ring-1 ring-red-500/30">
+                        <Siren className="size-4" />
+                    </span>
                     Pulse
                 </div>
                 <ThemeToggle />

@@ -15,7 +15,9 @@ export default function Profile({ user }: Props) {
             <div className="mx-auto max-w-2xl space-y-8">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight text-white">Profile</h1>
-                    <p className="mt-1 text-sm text-zinc-400">Your name, handle, photo and email. Changing the email requires verifying it again.</p>
+                    <p className="mt-1 text-sm text-zinc-400">
+                        Your name, handle, photo and email. Changing the email requires verifying it again.
+                    </p>
                 </div>
 
                 <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
@@ -32,7 +34,11 @@ export default function Profile({ user }: Props) {
                                             accept="image/png,image/jpeg,image/webp,image/gif"
                                             className="text-sm text-zinc-400 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-sm file:text-zinc-200"
                                         />
-                                        <button type="submit" disabled={processing} className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50">
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
+                                        >
                                             Upload
                                         </button>
                                         {errors.avatar && <span className="text-xs text-red-400">{errors.avatar}</span>}
@@ -42,7 +48,11 @@ export default function Profile({ user }: Props) {
                             {user.avatar_path && (
                                 <Form action="/settings/avatar" method="delete">
                                     {({ processing }) => (
-                                        <button type="submit" disabled={processing} className="text-xs text-zinc-500 hover:text-red-300">
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="text-xs text-zinc-500 hover:text-red-300"
+                                        >
                                             Remove photo
                                         </button>
                                     )}
@@ -63,14 +73,23 @@ export default function Profile({ user }: Props) {
                                 <Field label="Username (for @mentions)" error={errors.username}>
                                     <div className="flex items-center gap-2">
                                         <span className="text-zinc-500">@</span>
-                                        <input name="username" defaultValue={user.username ?? ''} placeholder="your-handle" className={inputClass} />
+                                        <input
+                                            name="username"
+                                            defaultValue={user.username ?? ''}
+                                            placeholder="your-handle"
+                                            className={inputClass}
+                                        />
                                     </div>
                                 </Field>
                                 <Field label="Email" error={errors.email}>
                                     <input type="email" name="email" defaultValue={user.email} className={inputClass} />
                                 </Field>
                                 <div className="flex items-center gap-3">
-                                    <button type="submit" disabled={processing} className={`${buttonClass} w-auto px-4`}>
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className={`${buttonClass} w-auto px-4`}
+                                    >
                                         Save
                                     </button>
                                     {user.email_verified_at ? (

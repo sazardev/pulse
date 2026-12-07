@@ -49,19 +49,20 @@ func CanTransition(from, to string) bool {
 
 type Incident struct {
 	ID             int64      `json:"id"`
-	TeamID         int64      `json:"team_id"`
+	TeamID         int64      `json:"team_id" search:"filterable"`
 	UserID         int64      `json:"user_id"`
 	AssigneeID     *int64     `json:"assignee_id"`
-	Title          string     `json:"title"`
-	Description    string     `json:"description"`
-	Category       string     `json:"category" db:",default"`
-	Severity       string     `json:"severity" db:",default"`
-	Status         string     `json:"status" db:",default"`
+	Title          string     `json:"title" search:"text,weight=3"`
+	Description    string     `json:"description" search:"fulltext"`
+	Category       string     `json:"category" db:",default" search:"filterable"`
+	Severity       string     `json:"severity" db:",default" search:"filterable"`
+	Status         string     `json:"status" db:",default" search:"filterable"`
 	AcknowledgedAt *time.Time `json:"acknowledged_at"`
 	ResolvedAt     *time.Time `json:"resolved_at"`
 	ClosedAt       *time.Time `json:"closed_at"`
 	SLADueAt       *time.Time `json:"sla_due_at"`
-	CreatedAt      time.Time  `json:"created_at"`
+	EscalatedAt    *time.Time `json:"escalated_at"`
+	CreatedAt      time.Time  `json:"created_at" search:"filterable,sortable"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 
 	Team     *Team      `json:"team,omitzero" model:"belongs_to"`

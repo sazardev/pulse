@@ -1,16 +1,21 @@
 package incidents
 
 import (
+	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/cache"
 	"go.laravel.com/date"
 	"go.laravel.com/event"
 	"go.laravel.com/feature"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
+	"go.laravel.com/search"
+	"go.laravel.com/task"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -75,21 +80,51 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	incidents, err := filter(team.ID, filters).With("user").With("assignee").Latest("created_at").Get(r)
+	var incidents *pagination.Paginator[models.Incident]
+	if filters.Search != "" {
+		query := search.Query[models.Incident](filters.Search).WhereEq("team_id", team.ID)
+		if filters.Status != "" {
+			query = query.WhereEq("status", filters.Status)
+		}
+		if filters.Severity != "" {
+			query = query.WhereEq("severity", filters.Severity)
+		}
+
+		incidents, err = query.Paginate(r, r.Page(9))
+	} else {
+		incidents, err = filter(team.ID, filters).With("user").With("assignee").Latest("created_at").Paginate(r, r.Page(9))
+	}
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	stats := map[string]int{}
-	for _, status := range models.Statuses {
-		count, err := model.Query[models.Incident]().
-			Where("team_id", "=", team.ID).
-			Where("status", "=", status).
-			Count(r)
-		if err != nil {
-			return web.Fail(err)
+	stats, err := cache.Remember(r, fmt.Sprintf("team:%d:incident-stats", team.ID), 30*time.Second, func(ctx context.Context) (map[string]int, error) {
+		counts := make([]int, len(models.Statuses))
+		fns := make([]func(context.Context) error, len(models.Statuses))
+		for i, status := range models.Statuses {
+			fns[i] = func(ctx context.Context) (err error) {
+				counts[i], err = model.Query[models.Incident]().
+					Where("team_id", "=", team.ID).
+					Where("status", "=", status).
+					Count(ctx)
+
+				return err
+			}
 		}
-		stats[status] = count
+
+		if err := task.Run(ctx, fns...); err != nil {
+			return nil, err
+		}
+
+		result := map[string]int{}
+		for i, status := range models.Statuses {
+			result[status] = counts[i]
+		}
+
+		return result, nil
+	})
+	if err != nil {
+		return web.Fail(err)
 	}
 
 	return inertia.Render("Incidents/Index", inertia.Props{
@@ -174,6 +209,8 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	head.Merge(r, head.Head{Title: incident.Number() + " · " + incident.Title})
 
 	comments, err := model.Query[models.Comment]().
 		Where("incident_id", "=", incident.ID).
@@ -311,9 +348,6 @@ func filter(teamID int64, filters Filters) *model.Builder[models.Incident] {
 	}
 	if filters.Severity != "" {
 		query = query.Where("severity", "=", filters.Severity)
-	}
-	if filters.Search != "" {
-		query = query.WhereRaw("lower(title) LIKE ?", "%"+strings.ToLower(filters.Search)+"%")
 	}
 
 	return query

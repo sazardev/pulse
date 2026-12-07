@@ -4,6 +4,7 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/model"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
@@ -17,7 +18,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
 
 	route.Middleware(auth.Via(apitokens.User)).Group(func(route *routing.Router) {
-		route.Get("/incidents", incidentIndex)
+		route.Get("/incidents", incidentIndex).Middleware(middleware.ThrottlePerMinute(60))
 	})
 }
 

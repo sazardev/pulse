@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -56,6 +57,15 @@ func Options() laravel.Options {
 		Workflows: workflows.All,
 		Features:  features.All,
 
+		Searchable: []any{models.Incident{}},
+
+		Head: head.Config{
+			Defaults: head.Head{
+				Title:       "Pulse",
+				Description: "Multi-team incident management built with Laravel for Go.",
+			},
+		},
+
 		Services: laravel.BuildServices(services.New),
 	}
 }
@@ -75,10 +85,11 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 
 	props := inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
-		"token":  r.Session().Get("token"),
-		"auth":   map[string]any{"user": authUser},
+		"name":            config.From(r).App.Name,
+		"status":          r.Session().Get("status"),
+		"token":           r.Session().Get("token"),
+		"auth":            map[string]any{"user": authUser},
+		"socialProviders": services.From(r).SocialProviders,
 	}
 
 	if user := models.CurrentUser(r); user != nil {

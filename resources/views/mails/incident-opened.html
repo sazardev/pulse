@@ -1,0 +1,16 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>New {{.Incident.Severity}} incident</h1>
+<p><strong>{{.Incident.Title}}</strong></p>
+<p>{{.Incident.Description}}</p>
+
+{{template "mail::panel" (render "meta" .)}}
+
+{{template "mail::button" (dict "Label" "View incident" "URL" .URL)}}
+{{end}}
+
+{{define "meta"}}
+Status: {{.Incident.Status}}<br>
+Severity: {{.Incident.Severity}}
+{{end}}

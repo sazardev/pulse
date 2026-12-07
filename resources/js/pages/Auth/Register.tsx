@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import SocialButtons from '../../components/social';
 import AuthLayout from '../../layouts/AuthLayout';
 import { buttonClass, Field, inputClass } from '../../components/form';
 
@@ -38,6 +39,7 @@ export default function Register() {
                     Log in
                 </Link>
             </p>
+            <SocialButtons />
         </AuthLayout>
     );
 }

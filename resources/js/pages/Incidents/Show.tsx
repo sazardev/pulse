@@ -2,6 +2,7 @@ import { Form, Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
 import { Avatar, formatDate, SeverityBadge, StatusBadge } from '../../components/ui';
+import { BackLink } from '../../components/page';
 import AppLayout from '../../layouts/AppLayout';
 import type { Activity, Comment, Incident, TeamMember } from '../../types';
 import { buttonClass, Field, inputClass } from '../../components/form';
@@ -49,9 +50,7 @@ export default function Show({ incident, comments, activities, members, canEdit,
     return (
         <AppLayout>
             <div className="mx-auto max-w-3xl">
-                <Link href="/app" className="text-sm text-zinc-500 transition hover:text-zinc-300">
-                    ← Back to incidents
-                </Link>
+                <BackLink href="/app">Back to incidents</BackLink>
 
                 <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-6">
                     <div className="flex flex-wrap items-center gap-2">
@@ -64,7 +63,9 @@ export default function Show({ incident, comments, activities, members, canEdit,
                         )}
                     </div>
                     <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white">
-                        <span className="mr-2 font-mono text-base text-zinc-500">INC-{String(incident.id).padStart(4, '0')}</span>
+                        <span className="mr-2 font-mono text-base text-zinc-500">
+                            INC-{String(incident.id).padStart(4, '0')}
+                        </span>
                         {incident.title}
                     </h1>
                     <p className="mt-1 text-xs text-zinc-500">

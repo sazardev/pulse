@@ -8,7 +8,9 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/announcements"
 	"app/handlers/comments"
+	"app/handlers/conversations"
 	"app/handlers/home"
 	"app/handlers/incidentassignments"
 	"app/handlers/incidents"
@@ -16,12 +18,15 @@ import (
 	"app/handlers/invitationacceptances"
 	"app/handlers/invitations"
 	"app/handlers/members"
+	"app/handlers/messages"
 	"app/handlers/notifications"
 	"app/handlers/onboarding"
 	"app/handlers/passwords"
+	"app/handlers/reactions"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/settings"
+	"app/handlers/sociallogin"
 	"app/handlers/teams"
 	"app/handlers/teamswitches"
 	"app/handlers/tokens"
@@ -41,6 +46,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/forgot-password", passwords.SendResetLink)
 		route.Get("/reset-password/{token}", passwords.ShowResetPassword).Name("password.reset")
 		route.Post("/reset-password", passwords.ResetPassword)
+		route.Get("/auth/{provider}/redirect", sociallogin.Redirect)
+		route.Get("/auth/{provider}/callback", sociallogin.Callback)
 	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
@@ -81,6 +88,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}, teamctx.Resolve{}).Group(func(route *routing.Router) {
 		route.Get("/app", incidents.Index).Name("dashboard")
+
+		route.Get("/chat", conversations.Index)
+		route.Get("/chat/{conversation}", conversations.Show).Name("conversations.show")
+		route.Post("/chat", conversations.Store).Name("conversations.store")
+		route.Post("/chat/{conversation}/messages", messages.Store).Name("messages.store")
+		route.Post("/chat/{conversation}/announcements", announcements.Store).Name("announcements.store")
+		route.Delete("/messages/{message}", messages.Destroy).Name("messages.destroy")
+		route.Post("/messages/{message}/reactions", reactions.Store).Name("reactions.store")
 
 		route.Get("/team", teams.Show)
 		route.Put("/team", teams.Update)

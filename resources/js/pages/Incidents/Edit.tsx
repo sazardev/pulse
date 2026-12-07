@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import { BackLink } from '../../components/page';
 import AppLayout from '../../layouts/AppLayout';
 import type { Incident } from '../../types';
 import { buttonClass, Field, inputClass } from '../../components/form';
@@ -14,6 +15,7 @@ export default function Edit({ incident, severities, categories }: Props) {
     return (
         <AppLayout>
             <div className="mx-auto max-w-2xl">
+                <BackLink href="/app">Back to incident</BackLink>
                 <Link
                     href={`/incidents/${incident.id}`}
                     className="text-sm text-zinc-500 transition hover:text-zinc-300"

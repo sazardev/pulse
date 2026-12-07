@@ -26,6 +26,11 @@ Público: https://pulse-ui.sazardev.stream
 - Perfil con foto (subida a storage), username para @menciones, cambio de contraseña, cierre de sesiones y borrado de cuenta.
 - Notificaciones internas (comentarios, asignaciones, menciones) y escalado durable con workflows.
 
+**Colaboración en tiempo real**
+- Chat de equipo (canal general) y chats privados 1:1, con hilos de respuesta.
+- Reacciones con emoji (toggle), menciones `@username`, avisos anunciados por admins/owners.
+- Notificaciones internas en tiempo real (campana viva vía WebSockets) y eventos broadcast privados por conversación y por usuario.
+
 **Seguridad**
 - Sesiones con rate limiting en login y registro, verificación de email firmada, reset de contraseña de un solo uso.
 - API Bearer con tokens hasheados (SHA-256), revocables y con último uso.
@@ -35,9 +40,17 @@ Público: https://pulse-ui.sazardev.stream
 
 Routing web/API, middleware propio, contexto de request, auth por sesión + guard Bearer,
 autorización por políticas, validación tipada, modelos y relaciones, migraciones, factories y
-seeders, eventos/listeners, jobs en cola, mailables, notificaciones, workflows durables,
-broadcasting (Reverb en Go + Inertia live props), feature flags, OpenTelemetry, rate limiting,
-URLs firmadas, subida de archivos y storage, y la API de tests (`tests.New`).
+seeders, eventos/listeners, jobs en cola, mailables, notificaciones (mail + SMS),
+workflows durables, broadcasting (Reverb en Go + Inertia live props), feature flags,
+OpenTelemetry, rate limiting, URLs firmadas, subida de archivos y storage,
+búsqueda full-text (`search`), caché, HTTP client saliente (webhooks),
+tareas programadas, y la API de tests (`tests.New`).
+
+## Operación
+
+- `check-slas` corre cada 5 minutos: escala incidentes vencidos de SLA (una sola vez, vía `escalated_at`).
+- `prune-notifications` diario: borra notificaciones leídas de más de 30 días.
+- Webhook saliente opcional para alertas (`ALERT_WEBHOOK_URL`) y SMS al on-call (`ON_CALL_PHONE`, sender `log` en dev).
 
 ## Cómo correrlo
 

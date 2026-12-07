@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"go.laravel.com/date"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 
+	"app/events"
 	"app/models"
 )
 
@@ -41,6 +43,14 @@ func NotifyTeam(ctx context.Context, teamID, exceptUserID int64, nType, message,
 			URL:     &url,
 		}
 		if err := model.Create(ctx, &notification); err != nil {
+			return err
+		}
+
+		if err := event.Dispatch(ctx, events.NotificationCreated{
+			UserID:  member.UserID,
+			Message: message,
+			URL:     url,
+		}); err != nil {
 			return err
 		}
 	}

@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import SocialButtons from '../../components/social';
 import AuthLayout from '../../layouts/AuthLayout';
 import { buttonClass, Field, inputClass } from '../../components/form';
 
@@ -13,10 +14,20 @@ export default function Login() {
                             <input type="email" name="email" autoComplete="email" className={inputClass} />
                         </Field>
                         <Field label="Password" error={errors.password}>
-                            <input type="password" name="password" autoComplete="current-password" className={inputClass} />
+                            <input
+                                type="password"
+                                name="password"
+                                autoComplete="current-password"
+                                className={inputClass}
+                            />
                         </Field>
                         <label className="flex items-center gap-2 text-sm text-zinc-400">
-                            <input type="checkbox" name="remember" value="1" className="rounded border-zinc-700 bg-zinc-900" />
+                            <input
+                                type="checkbox"
+                                name="remember"
+                                value="1"
+                                className="rounded border-zinc-700 bg-zinc-900"
+                            />
                             Remember me
                         </label>
                         <button type="submit" disabled={processing} className={buttonClass}>
@@ -33,6 +44,7 @@ export default function Login() {
                     Create account
                 </Link>
             </div>
+            <SocialButtons />
         </AuthLayout>
     );
 }

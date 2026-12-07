@@ -2,7 +2,7 @@ import { Form, Link } from '@inertiajs/react';
 
 import { Avatar, formatDate, SeverityBadge, StatusBadge } from '../../components/ui';
 import AppLayout from '../../layouts/AppLayout';
-import type { Incident } from '../../types';
+import type { Incident, Paginated } from '../../types';
 
 interface Filters {
     status: string;
@@ -11,11 +11,51 @@ interface Filters {
 }
 
 interface Props {
-    incidents: Incident[];
+    incidents: Paginated<Incident>;
     filters: Filters;
     stats: Record<string, number>;
     severities: string[];
     statuses: string[];
+}
+
+function pageUrl(page: number): string {
+    const params = new URLSearchParams(window.location.search);
+    params.set('page', String(page));
+
+    return `${window.location.pathname}?${params.toString()}`;
+}
+
+function Pagination({ paginator }: { paginator: Paginated<unknown> }) {
+    if (paginator.last_page <= 1) return null;
+
+    return (
+        <div className="mt-4 flex items-center justify-between text-sm text-zinc-500">
+            <span>
+                {paginator.from}–{paginator.to} of {paginator.total}
+            </span>
+            <div className="flex items-center gap-2">
+                {paginator.prev_page_url && (
+                    <Link
+                        href={pageUrl(paginator.current_page - 1)}
+                        className="rounded-lg border border-zinc-800 px-3 py-1.5 transition hover:bg-zinc-900"
+                    >
+                        Previous
+                    </Link>
+                )}
+                <span>
+                    {paginator.current_page} / {paginator.last_page}
+                </span>
+                {paginator.next_page_url && (
+                    <Link
+                        href={pageUrl(paginator.current_page + 1)}
+                        className="rounded-lg border border-zinc-800 px-3 py-1.5 transition hover:bg-zinc-900"
+                    >
+                        Next
+                    </Link>
+                )}
+            </div>
+        </div>
+    );
 }
 
 export default function Index({ incidents, filters, stats, severities, statuses }: Props) {
@@ -83,17 +123,19 @@ export default function Index({ incidents, filters, stats, severities, statuses 
             </Form>
 
             <ul className="mt-6 divide-y divide-zinc-800 overflow-hidden rounded-xl border border-zinc-800">
-                {incidents.length === 0 && (
+                {incidents.data.length === 0 && (
                     <li className="px-4 py-10 text-center text-sm text-zinc-500">
                         No incidents match. Good news, maybe?
                     </li>
                 )}
-                {incidents.map((incident) => (
+                {incidents.data.map((incident) => (
                     <li key={incident.id} className="bg-zinc-900/40 transition hover:bg-zinc-900">
                         <Link href={`/incidents/${incident.id}`} className="flex items-center gap-4 px-4 py-3">
                             <div className="min-w-0 flex-1">
                                 <div className="truncate font-medium text-zinc-100">
-                                    <span className="mr-2 font-mono text-xs text-zinc-500">INC-{String(incident.id).padStart(4, '0')}</span>
+                                    <span className="mr-2 font-mono text-xs text-zinc-500">
+                                        INC-{String(incident.id).padStart(4, '0')}
+                                    </span>
                                     {incident.title}
                                 </div>
                                 <div className="mt-0.5 text-xs text-zinc-500">
@@ -108,6 +150,8 @@ export default function Index({ incidents, filters, stats, severities, statuses 
                     </li>
                 ))}
             </ul>
+
+            <Pagination paginator={incidents} />
         </AppLayout>
     );
 }

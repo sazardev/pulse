@@ -51,7 +51,13 @@ export function RoleBadge({ role }: { role: string }) {
 
 export function Avatar({ name, path, size = 'size-7' }: { name: string; path?: string | null; size?: string }) {
     if (path) {
-        return <img src={`/storage/${path}`} alt={name} className={`${size} shrink-0 rounded-full object-cover ring-1 ring-zinc-700`} />;
+        return (
+            <img
+                src={`/storage/${path}`}
+                alt={name}
+                className={`${size} shrink-0 rounded-full object-cover ring-1 ring-zinc-700`}
+            />
+        );
     }
 
     const initials = name
@@ -62,7 +68,9 @@ export function Avatar({ name, path, size = 'size-7' }: { name: string; path?: s
         .toUpperCase();
 
     return (
-        <span className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-zinc-700 text-[11px] font-semibold text-zinc-200`}>
+        <span
+            className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-zinc-700 text-[11px] font-semibold text-zinc-200`}
+        >
             {initials}
         </span>
     );

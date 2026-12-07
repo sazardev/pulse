@@ -17,6 +17,18 @@ func NotifyOnCall(ctx context.Context, e events.IncidentOpened) error {
 	return err
 }
 
+func NotifyWebhook(ctx context.Context, e events.IncidentOpened) error {
+	_, err := queue.Dispatch(ctx, jobs.NotifyWebhook{IncidentID: e.IncidentID})
+
+	return err
+}
+
+func NotifySlack(ctx context.Context, e events.IncidentOpened) error {
+	_, err := queue.Dispatch(ctx, jobs.NotifySlack{IncidentID: e.IncidentID})
+
+	return err
+}
+
 func StartEscalation(ctx context.Context, e events.IncidentOpened) error {
 	_, err := workflow.Start(ctx, workflows.Escalation{IncidentID: e.IncidentID})
 

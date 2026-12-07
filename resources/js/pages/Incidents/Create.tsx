@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
+import { BackLink } from '../../components/page';
 import AppLayout from '../../layouts/AppLayout';
 import { buttonClass, Field, inputClass } from '../../components/form';
 
@@ -32,9 +33,8 @@ export default function Create({ severities, categories, aiTriage }: Props) {
     return (
         <AppLayout>
             <div className="mx-auto max-w-2xl">
-                <Link href="/app" className="text-sm text-zinc-500 transition hover:text-zinc-300">
-                    ← Back to incidents
-                </Link>
+                <BackLink href="/app">Back to incidents</BackLink>
+
                 <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">Report an incident</h1>
                 <p className="mt-1 text-sm text-zinc-400">Describe what's happening and how bad it is.</p>
 

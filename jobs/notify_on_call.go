@@ -2,13 +2,15 @@ package jobs
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 
-	"go.laravel.com/mail"
 	"go.laravel.com/model"
+	"go.laravel.com/notification"
+	"go.laravel.com/sms"
 
-	"app/mails"
 	"app/models"
+	"app/notifications"
 	"app/services"
 )
 
@@ -22,13 +24,27 @@ func (j NotifyOnCall) Handle(ctx context.Context) error {
 		return err
 	}
 
-	svc := services.From(ctx)
-	if svc.OnCallEmail == "" {
-		return nil
+	team, err := model.Find[models.Team](ctx, incident.TeamID)
+	if err != nil {
+		return err
 	}
 
-	return mail.To(mail.Addr(svc.OnCallEmail)).Send(ctx, mails.IncidentOpened{
-		Incident: incident,
-		URL:      svc.AppURL + "/incidents/" + strconv.FormatInt(incident.ID, 10),
-	})
+	owner, err := model.Find[models.User](ctx, team.OwnerID)
+	if err != nil {
+		return err
+	}
+
+	svc := services.From(ctx)
+	url := svc.AppURL + "/incidents/" + strconv.FormatInt(incident.ID, 10)
+	notice := notifications.IncidentOpened{Incident: incident, URL: url}
+
+	if err := notification.Send(ctx, notice, &owner); err != nil {
+		return err
+	}
+
+	if svc.OnCallPhone != "" {
+		return sms.To(svc.OnCallPhone).Send(ctx, fmt.Sprintf("%s - %s", notice.Text(), url))
+	}
+
+	return nil
 }

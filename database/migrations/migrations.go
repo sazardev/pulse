@@ -18,4 +18,10 @@ var All = []db.Migration{
 	{Name: "2026_12_07_153548_create_workflow_tables", Run: createWorkflowTables},
 	{Name: "2026_12_07_174456_add_profile_fields_to_users_table", Run: addProfileFieldsToUsersTable},
 	{Name: "2026_12_07_174501_add_category_to_incidents_table", Run: addCategoryToIncidentsTable},
+	{Name: "2026_12_07_182940_create_conversations_table", Run: createConversationsTable},
+	{Name: "2026_12_07_182944_create_conversation_members_table", Run: createConversationMembersTable},
+	{Name: "2026_12_07_182948_create_messages_table", Run: createMessagesTable},
+	{Name: "2026_12_07_182952_create_message_reactions_table", Run: createMessageReactionsTable},
+	{Name: "2026_12_07_185604_add_search_and_escalation_to_incidents_table", Run: addSearchAndEscalationToIncidentsTable},
+	{Name: "2026_12_07_193922_add_social_login_to_users_table", Run: addSocialLoginToUsersTable},
 }

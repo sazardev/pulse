@@ -94,6 +94,10 @@ export interface Paginated<T> {
     last_page: number;
     per_page: number;
     total: number;
+    from: number | null;
+    to: number | null;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 }
 
 export interface SharedProps {
@@ -104,6 +108,45 @@ export interface SharedProps {
     errors: Record<string, string>;
     currentTeam?: Team;
     myTeams?: TeamMember[];
+    socialProviders?: string[];
     unreadNotifications?: number;
     [key: string]: unknown;
+}
+
+export interface ConversationMember {
+    id: number;
+    conversation_id: number;
+    user_id: number;
+    last_read_at: string | null;
+    user?: User;
+}
+
+export interface MessageReaction {
+    id: number;
+    message_id: number;
+    user_id: number;
+    emoji: string;
+}
+
+export interface Message {
+    id: number;
+    conversation_id: number;
+    user_id: number;
+    parent_id: number | null;
+    kind: string;
+    body: string;
+    created_at: string;
+    user?: User;
+    parent?: Message;
+    reactions?: MessageReaction[];
+}
+
+export interface Conversation {
+    id: number;
+    team_id: number;
+    created_by: number;
+    name: string | null;
+    type: string;
+    created_at: string;
+    members?: ConversationMember[];
 }

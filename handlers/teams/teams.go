@@ -7,6 +7,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/str"
@@ -102,6 +103,7 @@ func Store(r *web.Request) *web.Response {
 func Show(r *web.Request) *web.Response {
 	team := teamctx.FromContext(r)
 	user := models.CurrentUser(r)
+	head.Merge(r, head.Head{Title: team.Name})
 
 	if err := auth.Authorize(r, models.ViewTeam(team)); err != nil {
 		return web.Fail(err)
