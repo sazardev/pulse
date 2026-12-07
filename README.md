@@ -9,6 +9,9 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
+[![GitHub last commit](https://img.shields.io/github/last-commit/sazardev/pulse?logo=github&label=last%20commit)](https://github.com/sazardev/pulse)
+[![GitHub stars](https://img.shields.io/github/stars/sazardev/pulse?logo=github)](https://github.com/sazardev/pulse)
+[![GitHub issues](https://img.shields.io/github/issues/sazardev/pulse)](https://github.com/sazardev/pulse)
 
 Plataforma multi-equipo de gestión de incidentes en tiempo real construida con **Laravel Go** (beta, `go.laravel.com v0.2.0`) + Inertia + React + TypeScript + Tailwind, expuesta al mundo con **Cloudflare Tunnel**.
 
