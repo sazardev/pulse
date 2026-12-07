@@ -52,6 +52,10 @@ tareas programadas, y la API de tests (`tests.New`).
 - `prune-notifications` diario: borra notificaciones leídas de más de 30 días.
 - Webhook saliente opcional para alertas (`ALERT_WEBHOOK_URL`) y SMS al on-call (`ON_CALL_PHONE`, sender `log` en dev).
 
+## Documentación
+
+Guía completa del proyecto y del código en [`docs/`](docs/README.md): arquitectura, modelo de datos, backend por dominio, frontend, recorrido paso a paso del código, testing y operación.
+
 ## Cómo correrlo
 
 ```bash
