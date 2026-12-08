@@ -14,6 +14,8 @@ Esta carpeta explica el proyecto y el código **paso a paso**:
 | [06-testing.md](06-testing.md) | Cómo están organizados los 84 tests, helpers y fakes, y cómo ejecutarlos. |
 | [07-operations.md](07-operations.md) | Variables de entorno, comandos, tareas programadas, despliegue y troubleshooting. |
 | [08-opinions-and-scenarios.md](08-opinions-and-scenarios.md) | Lo opinado del framework y nuestras decisiones, estructura de archivos, arquitectura, mejores usos, casos y escenarios (incluido dónde NO encaja). |
+| [09-use-cases-and-environment.md](09-use-cases-and-environment.md) | Investigación: modelo de procesos, matriz de entornos, catálogo de casos de uso (SaaS, API, tiempo real, colas, integraciones, IA…), mapa subsistema→necesidad y receta de decisión. |
+| [10-step-by-step-guide.md](10-step-by-step-guide.md) | Guía completa de principio a fin: requisitos, puesta en marcha, anatomía del esqueleto, receta para añadir una función, recorrido por cada área y despliegue. |
 
 ## Resumen rápido
 

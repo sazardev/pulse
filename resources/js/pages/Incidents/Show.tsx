@@ -1,5 +1,5 @@
 import { Form, Link } from '@inertiajs/react';
-import { Eye, EyeOff, Paperclip, Plus, Trash2, X } from 'lucide-react';
+import { Copy, Eye, EyeOff, FileText, Paperclip, Plus, Trash2, X } from 'lucide-react';
 
 import ConfirmButton from '../../components/ConfirmButton';
 import { useMemo } from 'react';
@@ -21,6 +21,7 @@ interface Props {
     attachments: Attachment[];
     watching: boolean;
     watchers: number;
+    candidates: Incident[];
 }
 
 type TimelineItem = {
@@ -42,6 +43,7 @@ export default function Show({
     attachments,
     watching,
     watchers,
+    candidates,
 }: Props) {
     const timeline = useMemo<TimelineItem[]>(() => {
         const items: TimelineItem[] = [
@@ -257,6 +259,113 @@ export default function Show({
                         </div>
                     )}
                 </div>
+
+                {incident.duplicate_of_id && (
+                    <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
+                        <Copy className="size-3.5" />
+                        Duplicate of{' '}
+                        <Link
+                            href={`/incidents/${incident.duplicate_of_id}`}
+                            className="font-medium underline underline-offset-4"
+                        >
+                            INC-{String(incident.duplicate_of_id).padStart(4, '0')}
+                        </Link>
+                        {canEdit && (
+                            <Form action={`/incidents/${incident.id}/duplicates`} method="delete">
+                                {({ processing }) => (
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="ml-auto text-xs text-amber-400/80 underline underline-offset-4 hover:text-amber-200"
+                                    >
+                                        Unlink
+                                    </button>
+                                )}
+                            </Form>
+                        )}
+                    </div>
+                )}
+
+                {canEdit && !incident.duplicate_of_id && candidates.length > 0 && (
+                    <details className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+                        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-zinc-500">
+                            Mark as duplicate
+                        </summary>
+                        <Form
+                            action={`/incidents/${incident.id}/duplicates`}
+                            method="post"
+                            className="mt-3 flex flex-wrap items-end gap-2"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <select
+                                        name="duplicate_of_id"
+                                        aria-label="Original incident"
+                                        className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
+                                    >
+                                        {candidates.map((candidate) => (
+                                            <option key={candidate.id} value={candidate.id}>
+                                                INC-{String(candidate.id).padStart(4, '0')} · {candidate.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
+                                    >
+                                        Link & resolve
+                                    </button>
+                                    {errors.duplicate_of_id && (
+                                        <span className="text-xs text-red-400">{errors.duplicate_of_id}</span>
+                                    )}
+                                </>
+                            )}
+                        </Form>
+                    </details>
+                )}
+
+                {(incident.postmortem || canEdit) && (
+                    <section className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+                        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">
+                            <FileText className="size-4" />
+                            Postmortem
+                        </h2>
+                        {incident.postmortem && (
+                            <div className="mt-3 whitespace-pre-wrap rounded-lg bg-zinc-950/60 p-3 text-sm leading-relaxed text-zinc-300">
+                                {incident.postmortem}
+                            </div>
+                        )}
+                        {canEdit && (
+                            <Form
+                                action={`/incidents/${incident.id}/postmortem`}
+                                method="put"
+                                className="mt-3 space-y-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <textarea
+                                            name="body"
+                                            rows={5}
+                                            defaultValue={incident.postmortem ?? ''}
+                                            placeholder="What happened, impact, root cause, what we will change…"
+                                            aria-label="Postmortem notes"
+                                            className="w-full resize-y rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 outline-none transition focus:border-zinc-600"
+                                        />
+                                        {errors.body && <p className="text-xs text-red-400">{errors.body}</p>}
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
+                                        >
+                                            Save postmortem
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                    </section>
+                )}
 
                 <section className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
                     <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">

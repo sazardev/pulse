@@ -81,6 +81,8 @@ type Incident struct {
 	ClosedAt       *time.Time `json:"closed_at"`
 	SLADueAt       *time.Time `json:"sla_due_at"`
 	EscalatedAt    *time.Time `json:"escalated_at"`
+	Postmortem     *string    `json:"postmortem"`
+	DuplicateOfID  *int64     `json:"duplicate_of_id"`
 	CreatedAt      time.Time  `json:"created_at" search:"filterable,sortable"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 

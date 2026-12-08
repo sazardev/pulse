@@ -144,6 +144,31 @@ func DestroyAvatarHandler(r *web.Request) *web.Response {
 	return web.Back()
 }
 
+type UpdateNotifications struct {
+	Mentions    bool `json:"mentions"`
+	Assignments bool `json:"assignments"`
+	Comments    bool `json:"comments"`
+}
+
+func UpdateNotificationsHandler(r *web.Request) *web.Response {
+	form, err := r.Validate[UpdateNotifications]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := models.CurrentUser(r)
+	user.NotifyMentions = form.Mentions
+	user.NotifyAssigned = form.Assignments
+	user.NotifyComments = form.Comments
+	if err := model.Save(r, user); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "status", "Notification preferences updated.")
+
+	return web.Back()
+}
+
 type UpdatePassword struct {
 	CurrentPassword string `json:"current_password"`
 	Password        string `json:"password"`

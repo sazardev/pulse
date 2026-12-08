@@ -97,8 +97,8 @@ func TestUsersCanRegister(t *testing.T) {
 	client.Post("/register", url.Values{
 		"name":                  {"Ada Lovelace"},
 		"email":                 {"ada@example.com"},
-		"password":              {"secret-password"},
-		"password_confirmation": {"secret-password"},
+		"password":              {"secret-password1"},
+		"password_confirmation": {"secret-password1"},
 	}).AssertRedirect("/onboarding")
 
 	client.AssertDatabaseHas("users", map[string]any{"email": "ada@example.com", "username": "adalovelace"})
@@ -132,8 +132,8 @@ func TestUsernamesAreMadeUnique(t *testing.T) {
 	client.Post("/register", url.Values{
 		"name":                  {"Ada"},
 		"email":                 {"ada2@example.com"},
-		"password":              {"secret-password"},
-		"password_confirmation": {"secret-password"},
+		"password":              {"secret-password1"},
+		"password_confirmation": {"secret-password1"},
 	}).AssertRedirect("/onboarding")
 
 	client.AssertDatabaseHas("users", map[string]any{"email": "ada2@example.com", "username": "ada2"})
@@ -161,8 +161,8 @@ func TestEmailsAreNormalized(t *testing.T) {
 	client.Post("/register", url.Values{
 		"name":                  {"Case Test"},
 		"email":                 {"Mixed.Case@Example.com"},
-		"password":              {"secret-password"},
-		"password_confirmation": {"secret-password"},
+		"password":              {"secret-password1"},
+		"password_confirmation": {"secret-password1"},
 	}).AssertRedirect("/onboarding")
 
 	client.AssertDatabaseHas("users", map[string]any{"email": "mixed.case@example.com"})

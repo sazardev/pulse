@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -22,6 +23,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/security"
 	teamctx "app/support/teams"
 	"app/workflows"
 )
@@ -37,6 +39,8 @@ func Options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Proxies = []string{"127.0.0.1", "::1"}
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(security.Headers{})
+			m.API.Append(security.Headers{})
 
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
@@ -58,6 +62,8 @@ func Options() laravel.Options {
 		Features:  features.All,
 
 		Searchable: []any{models.Incident{}},
+
+		Password: rule.Password.Min(10).Letters().Numbers(),
 
 		Head: head.Config{
 			Defaults: head.Head{

@@ -12,6 +12,9 @@ var User = factory.New(func(fake *factory.Faker) models.User {
 		Email:           fake.Unique().Email(),
 		EmailVerifiedAt: new(fake.Now()),
 		OnboardedAt:     new(fake.Now()),
+		NotifyMentions:  true,
+		NotifyAssigned:  true,
+		NotifyComments:  true,
 		Password:        fake.Password(),
 	}
 })

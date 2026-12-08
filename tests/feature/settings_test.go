@@ -6,10 +6,13 @@ import (
 
 	"go.laravel.com/hash"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/mail"
+	"go.laravel.com/mailtest"
 	"go.laravel.com/model"
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
+	"app/mails"
 	"app/models"
 	"app/tests"
 )
@@ -137,15 +140,15 @@ func TestUsersCanChangeTheirPassword(t *testing.T) {
 
 	client.ActingAs(&user).From("/settings/security").Put("/settings/password", url.Values{
 		"current_password":      {"password"},
-		"password":              {"brand-new-password"},
-		"password_confirmation": {"brand-new-password"},
+		"password":              {"brand-new-password1"},
+		"password_confirmation": {"brand-new-password1"},
 	}).AssertRedirectBack()
 
 	updated, err := model.Find[models.User](client.Context(), user.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !hash.Check("brand-new-password", updated.Password) {
+	if !hash.Check("brand-new-password1", updated.Password) {
 		t.Error("expected the new password to be stored")
 	}
 }
@@ -157,8 +160,8 @@ func TestChangingPasswordRequiresTheCurrentOne(t *testing.T) {
 
 	client.ActingAs(&user).From("/settings/security").Put("/settings/password", url.Values{
 		"current_password":      {"wrong-password"},
-		"password":              {"brand-new-password"},
-		"password_confirmation": {"brand-new-password"},
+		"password":              {"brand-new-password1"},
+		"password_confirmation": {"brand-new-password1"},
 	}).AssertRedirectBackWithErrors("current_password")
 
 	updated, err := model.Find[models.User](client.Context(), user.ID)
@@ -208,4 +211,101 @@ func TestReuploadingAnAvatarKeepsTheFile(t *testing.T) {
 		t.Fatal("expected an avatar path")
 	}
 	client.Disk("public").AssertExists(*updated.AvatarPath)
+}
+
+func TestNotificationPreferencesCanBeUpdated(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).From("/settings/profile").
+		Put("/settings/notifications", url.Values{"mentions": {"1"}}).
+		AssertRedirectBack()
+
+	updated, err := model.Find[models.User](client.Context(), user.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !updated.NotifyMentions || updated.NotifyAssigned || updated.NotifyComments {
+		t.Errorf("unexpected preferences: mentions=%v assigned=%v comments=%v", updated.NotifyMentions, updated.NotifyAssigned, updated.NotifyComments)
+	}
+}
+
+func TestAssignmentEmailsRespectPreferences(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	incident := tests.Incident(client, team, owner)
+	assignee := client.Create(factories.User)
+	tests.Join(client, team, assignee, models.RoleMember)
+
+	assignee.NotifyAssigned = false
+	if err := model.Save(client.Context(), &assignee); err != nil {
+		t.Fatal(err)
+	}
+	emails := mailtest.New(client)
+
+	client.ActingAs(&owner).Post(
+		client.Route("incidentassignments.store", "incident", incident.ID),
+		url.Values{"assignee_id": {itoa(assignee.ID)}},
+	).AssertRedirectToRoute("incidents.show", "incident", incident.ID)
+
+	emails.AssertNotSent[mails.IncidentAssigned]()
+}
+
+func TestAssigneesAreEmailed(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	incident := tests.Incident(client, team, owner)
+	assignee := client.Create(factories.User)
+	tests.Join(client, team, assignee, models.RoleMember)
+	emails := mailtest.New(client)
+
+	client.ActingAs(&owner).Post(
+		client.Route("incidentassignments.store", "incident", incident.ID),
+		url.Values{"assignee_id": {itoa(assignee.ID)}},
+	).AssertRedirectToRoute("incidents.show", "incident", incident.ID)
+
+	emails.AssertQueued(func(m mails.IncidentAssigned, _ mail.QueuedEmail) bool {
+		return m.Assignee == assignee.Name
+	})
+}
+
+func TestMentionEmailsAreSent(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User, func(user *models.User) { user.Username = new("boss") })
+	team := tests.Team(client, owner, models.RoleOwner)
+	member := client.Create(factories.User, func(user *models.User) { user.Username = new("ada") })
+	tests.Join(client, team, member, models.RoleMember)
+	incident := tests.Incident(client, team, owner)
+	emails := mailtest.New(client)
+
+	client.ActingAs(&member).Post(client.Route("comments.store", "incident", incident.ID), url.Values{
+		"body": {"@boss can you check this?"},
+	}).AssertRedirectToRoute("incidents.show", "incident", incident.ID)
+
+	emails.AssertQueued(func(m mails.Mentioned, _ mail.QueuedEmail) bool {
+		return m.Actor == member.Name
+	})
+}
+
+func TestMentionEmailsCanBeDisabled(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User, func(user *models.User) { user.Username = new("boss") })
+	team := tests.Team(client, owner, models.RoleOwner)
+	member := client.Create(factories.User, func(user *models.User) { user.Username = new("ada") })
+	tests.Join(client, team, member, models.RoleMember)
+	incident := tests.Incident(client, team, owner)
+
+	owner.NotifyMentions = false
+	if err := model.Save(client.Context(), &owner); err != nil {
+		t.Fatal(err)
+	}
+	emails := mailtest.New(client)
+
+	client.ActingAs(&member).Post(client.Route("comments.store", "incident", incident.ID), url.Values{
+		"body": {"@boss can you check this?"},
+	}).AssertRedirectToRoute("incidents.show", "incident", incident.ID)
+
+	emails.AssertNotSent[mails.Mentioned]()
 }

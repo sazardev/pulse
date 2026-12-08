@@ -231,6 +231,7 @@ func Show(r *web.Request) *web.Response {
 	incident, err = model.Query[models.Incident]().
 		With("user").
 		With("assignee").
+		With("duplicateOf").
 		Find(r, incident.ID)
 	if err != nil {
 		return web.Fail(err)

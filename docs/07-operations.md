@@ -35,7 +35,11 @@ laravel queue:failed           # jobs fallidos
 laravel workflow:list          # runs de workflow
 laravel workflow:show ID
 laravel workflow:recover       # despertar runs atrasados
+laravel down                   # modo mantenimiento (responde 503 a todo salvo /up)
+laravel up                     # salir de mantenimiento
 ```
+
+Los mismos comandos están disponibles como `make down` / `make up`.
 
 El scheduler se ejecuta con `schedule:run` (cron cada minuto o el worker de `laravel dev`).
 

@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>{{.Actor}} mentioned you</h1>
+<p>{{.Message}}</p>
+
+{{template "mail::button" (dict "Label" "See it in Pulse" "URL" .URL)}}
+{{end}}

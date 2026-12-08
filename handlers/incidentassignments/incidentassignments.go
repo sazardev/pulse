@@ -69,7 +69,7 @@ func Store(r *web.Request) *web.Response {
 		}
 	}
 
-	if assignee.ID != user.ID {
+	if assignee.ID != user.ID && assignee.NotifyAssigned {
 		if err := mail.To(assignee.MailAddress()).Queue(r, mails.IncidentAssigned{Incident: incident, URL: url, Assignee: assignee.Name}); err != nil {
 			return web.Fail(err)
 		}

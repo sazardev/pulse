@@ -102,6 +102,52 @@ export default function Profile({ user }: Props) {
                         )}
                     </Form>
                 </section>
+                <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+                    <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Email notifications</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                        Choose which events also send you an email. In-app notifications are always delivered.
+                    </p>
+                    <Form action="/settings/notifications" method="put" className="mt-3 space-y-2">
+                        {({ processing }) => (
+                            <>
+                                <label className="flex items-center gap-2 text-sm text-zinc-300">
+                                    <input
+                                        type="checkbox"
+                                        name="mentions"
+                                        defaultChecked={user.notify_email_mentions}
+                                        className="rounded border-zinc-700 bg-zinc-900"
+                                    />
+                                    Mentions
+                                </label>
+                                <label className="flex items-center gap-2 text-sm text-zinc-300">
+                                    <input
+                                        type="checkbox"
+                                        name="assignments"
+                                        defaultChecked={user.notify_email_assignments}
+                                        className="rounded border-zinc-700 bg-zinc-900"
+                                    />
+                                    Assignments
+                                </label>
+                                <label className="flex items-center gap-2 text-sm text-zinc-300">
+                                    <input
+                                        type="checkbox"
+                                        name="comments"
+                                        defaultChecked={user.notify_email_comments}
+                                        className="rounded border-zinc-700 bg-zinc-900"
+                                    />
+                                    Comments on watched incidents
+                                </label>
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className={`${buttonClass} mt-2 w-auto px-4`}
+                                >
+                                    Save preferences
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                </section>
             </div>
         </AppLayout>
     );

@@ -84,7 +84,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	for _, watcher := range watchers {
-		if watcher.UserID == user.ID || watcher.User == nil {
+		if watcher.UserID == user.ID || watcher.User == nil || !watcher.User.NotifyComments {
 			continue
 		}
 		if err := mail.To(watcher.User.MailAddress()).Queue(r, mails.IncidentActivity{

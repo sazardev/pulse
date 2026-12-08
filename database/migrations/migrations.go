@@ -28,4 +28,7 @@ var All = []db.Migration{
 	{Name: "2026_12_08_011530_create_attachments_table", Run: createAttachmentsTable},
 	{Name: "2026_12_08_021704_create_incident_tags_table", Run: createIncidentTagsTable},
 	{Name: "2026_12_08_050015_add_team_to_activities_table", Run: addTeamToActivitiesTable},
+	{Name: "2026_12_08_053630_add_notification_preferences_to_users_table", Run: addNotificationPreferencesToUsersTable},
+	{Name: "2026_12_08_055210_add_postmortem_and_duplicate_to_incidents_table", Run: addPostmortemAndDuplicateToIncidentsTable},
+	{Name: "2026_12_08_141747_add_sla_index_to_incidents_table", Run: addSlaIndexToIncidentsTable},
 }

@@ -51,7 +51,15 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	user := models.User{Name: form.Name, Email: form.Email, Username: &username, Password: hashed}
+	user := models.User{
+		Name:           form.Name,
+		Email:          form.Email,
+		Username:       &username,
+		Password:       hashed,
+		NotifyMentions: true,
+		NotifyAssigned: true,
+		NotifyComments: true,
+	}
 	if err := model.Create(r, &user); err != nil {
 		if db.IsUniqueViolation(err) {
 			return web.Invalid("email", "That email or username is already taken.")

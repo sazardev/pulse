@@ -16,6 +16,7 @@ import (
 	"app/handlers/board"
 	"app/handlers/comments"
 	"app/handlers/conversations"
+	"app/handlers/duplicates"
 	"app/handlers/exports"
 	"app/handlers/home"
 	"app/handlers/incidentassignments"
@@ -28,6 +29,7 @@ import (
 	"app/handlers/notifications"
 	"app/handlers/onboarding"
 	"app/handlers/passwords"
+	"app/handlers/postmortems"
 	"app/handlers/reactions"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
@@ -53,7 +55,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/register", registrations.Create).Name("register")
 		route.Post("/register", registrations.Store)
 		route.Get("/forgot-password", passwords.ShowForgotPassword)
-		route.Post("/forgot-password", passwords.SendResetLink)
+		route.Post("/forgot-password", passwords.SendResetLink).
+			Middleware(middleware.ThrottlePerMinute(5).WithBucket("forgot-password"))
 		route.Get("/reset-password/{token}", passwords.ShowResetPassword).Name("password.reset")
 		route.Post("/reset-password", passwords.ResetPassword)
 		route.Get("/auth/{provider}/redirect", sociallogin.Redirect)
@@ -85,12 +88,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/settings/avatar", settings.DestroyAvatarHandler)
 		route.Get("/settings/profile", settings.Profile)
 		route.Put("/settings/profile", settings.UpdateProfileHandler)
+		route.Put("/settings/notifications", settings.UpdateNotificationsHandler)
 		route.Get("/settings/security", settings.Security)
 		route.Put("/settings/password", settings.UpdatePasswordHandler)
 		route.Delete("/settings/sessions", settings.DestroySessionsHandler)
 		route.Delete("/settings/account", settings.DestroyAccountHandler)
 		route.Get("/settings/tokens", tokens.Index)
-		route.Post("/settings/tokens", tokens.Store).Middleware(auth.RequireVerifiedEmail{})
+		route.Post("/settings/tokens", tokens.Store).Middleware(auth.RequireVerifiedEmail{}, middleware.ThrottlePerMinute(10).WithBucket("tokens"))
 		route.Delete("/settings/tokens/{token}", tokens.Destroy).Name("tokens.destroy")
 
 		route.Get("/invitations/{token}", invitations.Show)
@@ -104,7 +108,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/chat", conversations.Index)
 		route.Get("/chat/{conversation}", conversations.Show).Name("conversations.show")
 		route.Post("/chat", conversations.Store).Name("conversations.store")
-		route.Post("/chat/{conversation}/messages", messages.Store).Name("messages.store")
+		route.Post("/chat/{conversation}/messages", messages.Store).
+			Middleware(middleware.ThrottlePerMinute(30).WithBucket("chat")).
+			Name("messages.store")
 		route.Post("/chat/{conversation}/announcements", announcements.Store).Name("announcements.store")
 		route.Delete("/messages/{message}", messages.Destroy).Name("messages.destroy")
 		route.Post("/messages/{message}/reactions", reactions.Store).Name("reactions.store")
@@ -113,7 +119,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/team", teams.Update)
 		route.Delete("/team", teams.Destroy)
 		route.Post("/team/invitations", invitations.Store).
-			Middleware(auth.RequireVerifiedEmail{}).
+			Middleware(auth.RequireVerifiedEmail{}, middleware.ThrottlePerMinute(10).WithBucket("invitations")).
 			Name("invitations.store")
 		route.Delete("/team/invitations/{invitation}", invitations.Destroy).Name("invitations.destroy")
 		route.Put("/team/members/{member}", members.Update).Name("members.update")
@@ -129,13 +135,20 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/incidents/{incident}/edit", incidents.Edit).Name("incidents.edit")
 		route.Put("/incidents/{incident}", incidents.Update).Name("incidents.update")
 		route.Delete("/incidents/{incident}", incidents.Destroy).Name("incidents.destroy")
-		route.Post("/incidents/{incident}/comments", comments.Store).Name("comments.store")
+		route.Post("/incidents/{incident}/comments", comments.Store).
+			Middleware(middleware.ThrottlePerMinute(30).WithBucket("comments")).
+			Name("comments.store")
+		route.Put("/incidents/{incident}/postmortem", postmortems.Update).Name("postmortems.update")
+		route.Post("/incidents/{incident}/duplicates", duplicates.Store).Name("duplicates.store")
+		route.Delete("/incidents/{incident}/duplicates", duplicates.Destroy).Name("duplicates.destroy")
 		route.Post("/incidents/{incident}/status", incidentstatuses.Store).Name("incidentstatuses.store")
 		route.Post("/incidents/{incident}/tags", tags.Store).Name("tags.store")
 		route.Delete("/incident-tags/{tag}", tags.Destroy).Name("tags.destroy")
 		route.Post("/incidents/{incident}/watchers", watchers.Store).Name("watchers.store")
 		route.Delete("/incidents/{incident}/watchers", watchers.Destroy).Name("watchers.destroy")
-		route.Post("/incidents/{incident}/attachments", attachments.Store).Name("attachments.store")
+		route.Post("/incidents/{incident}/attachments", attachments.Store).
+			Middleware(middleware.ThrottlePerMinute(20).WithBucket("attachments")).
+			Name("attachments.store")
 		route.Get("/attachments/{attachment}", attachments.Show).Name("attachments.show")
 		route.Delete("/attachments/{attachment}", attachments.Destroy).Name("attachments.destroy")
 		route.Post("/incidents/{incident}/assignments", incidentassignments.Store).Name("incidentassignments.store")

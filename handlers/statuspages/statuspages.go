@@ -1,7 +1,11 @@
 package statuspages
 
 import (
+	"context"
+	"fmt"
 	"time"
+
+	"go.laravel.com/cache"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -27,22 +31,26 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	active, err := model.Query[models.Incident]().
-		Where("team_id", "=", team.ID).
-		WhereNotIn("status", []string{models.StatusResolved, models.StatusClosed}).
-		Latest("created_at").
-		Limit(20).
-		Get(r)
+	active, err := cache.Remember(r, fmt.Sprintf("status:%d:active", team.ID), 30*time.Second, func(ctx context.Context) ([]models.Incident, error) {
+		return model.Query[models.Incident]().
+			Where("team_id", "=", team.ID).
+			WhereNotIn("status", []string{models.StatusResolved, models.StatusClosed}).
+			Latest("created_at").
+			Limit(20).
+			Get(ctx)
+	})
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	resolved, err := model.Query[models.Incident]().
-		Where("team_id", "=", team.ID).
-		WhereIn("status", []string{models.StatusResolved, models.StatusClosed}).
-		Latest("resolved_at").
-		Limit(10).
-		Get(r)
+	resolved, err := cache.Remember(r, fmt.Sprintf("status:%d:resolved", team.ID), 30*time.Second, func(ctx context.Context) ([]models.Incident, error) {
+		return model.Query[models.Incident]().
+			Where("team_id", "=", team.ID).
+			WhereIn("status", []string{models.StatusResolved, models.StatusClosed}).
+			Latest("resolved_at").
+			Limit(10).
+			Get(ctx)
+	})
 	if err != nil {
 		return web.Fail(err)
 	}

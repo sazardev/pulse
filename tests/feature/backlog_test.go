@@ -115,3 +115,99 @@ func TestIncidentsCanBeExportedAsCsv(t *testing.T) {
 		AssertSee("Export me").
 		AssertDontSee("INC-0002")
 }
+
+func TestOwnersCanWriteAPostmortem(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	incident := tests.Incident(client, team, owner)
+
+	client.ActingAs(&owner).Put(client.Route("postmortems.update", "incident", incident.ID), url.Values{
+		"body": {"Root cause: a bad deploy. We will add a canary step."},
+	}).AssertRedirectToRoute("incidents.show", "incident", incident.ID)
+
+	updated, err := model.Find[models.Incident](client.Context(), incident.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.Postmortem == nil || *updated.Postmortem == "" {
+		t.Error("expected the postmortem to be stored")
+	}
+	client.AssertDatabaseHas("activities", map[string]any{"incident_id": incident.ID, "action": "postmortem"})
+}
+
+func TestMembersCannotWriteAPostmortem(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	incident := tests.Incident(client, team, owner)
+	member := client.Create(factories.User)
+	tests.Join(client, team, member, models.RoleMember)
+
+	client.ActingAs(&member).Put(client.Route("postmortems.update", "incident", incident.ID), url.Values{
+		"body": {"Should not be saved."},
+	}).AssertStatus(403)
+}
+
+func TestIncidentsCanBeMarkedAsDuplicates(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	original := tests.Incident(client, team, owner)
+	duplicate := tests.Incident(client, team, owner)
+
+	client.ActingAs(&owner).Post(client.Route("duplicates.store", "incident", duplicate.ID), url.Values{
+		"duplicate_of_id": {itoa(original.ID)},
+	}).AssertRedirectToRoute("incidents.show", "incident", duplicate.ID)
+
+	updated, err := model.Find[models.Incident](client.Context(), duplicate.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.DuplicateOfID == nil || *updated.DuplicateOfID != original.ID {
+		t.Errorf("expected duplicate_of_id=%d, got %v", original.ID, updated.DuplicateOfID)
+	}
+	if updated.Status != models.StatusResolved {
+		t.Errorf("expected the duplicate to be resolved, got %s", updated.Status)
+	}
+}
+
+func TestDuplicatesMustBelongToTheSameTeam(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	incident := tests.Incident(client, team, owner)
+
+	otherOwner := client.Create(factories.User)
+	otherTeam := tests.Team(client, otherOwner, models.RoleOwner)
+	foreign := tests.Incident(client, otherTeam, otherOwner)
+
+	client.ActingAs(&owner).
+		From(client.Route("incidents.show", "incident", incident.ID)).
+		Post(client.Route("duplicates.store", "incident", incident.ID), url.Values{
+			"duplicate_of_id": {itoa(foreign.ID)},
+		}).AssertRedirectBackWithErrors("duplicate_of_id")
+}
+
+func TestDuplicateLinksCanBeRemoved(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	original := tests.Incident(client, team, owner)
+	duplicate := tests.Incident(client, team, owner)
+	duplicate.DuplicateOfID = &original.ID
+	if err := model.Save(client.Context(), &duplicate); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&owner).Delete(client.Route("duplicates.destroy", "incident", duplicate.ID)).
+		AssertRedirectToRoute("incidents.show", "incident", duplicate.ID)
+
+	updated, err := model.Find[models.Incident](client.Context(), duplicate.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.DuplicateOfID != nil {
+		t.Error("expected the duplicate link to be removed")
+	}
+}

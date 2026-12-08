@@ -1,7 +1,7 @@
 LARAVEL ?= laravel
 APP_URL ?= http://127.0.0.1:8000
 
-.PHONY: help dev serve build test vet fmt check migrate fresh seed route list token deploy restart tunnel logs
+.PHONY: help dev serve build test vet fmt check migrate fresh seed route list token deploy restart tunnel logs down up
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -56,3 +56,9 @@ tunnel: ## Reinicia el túnel de Cloudflare
 
 logs: ## Sigue los logs del servicio
 	journalctl --user -u pulse-app -f
+
+down: ## Activa el modo mantenimiento
+	$(LARAVEL) down
+
+up: ## Desactiva el modo mantenimiento
+	$(LARAVEL) up

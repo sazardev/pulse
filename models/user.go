@@ -20,6 +20,9 @@ type User struct {
 	OnboardedAt     *time.Time `json:"onboarded_at"`
 	Provider        *string    `json:"-"`
 	ProviderID      *string    `json:"-"`
+	NotifyMentions  bool       `json:"notify_email_mentions"`
+	NotifyAssigned  bool       `json:"notify_email_assignments"`
+	NotifyComments  bool       `json:"notify_email_comments"`
 	Password        string     `json:"-"`
 	RememberToken   *string    `json:"-"`
 	CreatedAt       time.Time  `json:"created_at"`

@@ -45,6 +45,11 @@ Reglas de miembros: no se puede tocar al owner, un admin no puede expulsar a otr
 | `POST /incidents/{incident}/status` | `incidentstatuses.Store` | `ViewIncident` + transición válida |
 | `POST/DELETE /incidents/{incident}/assignments` | `incidentassignments` | `UpdateIncident` |
 | `POST /incidents/{incident}/comments` | `comments.Store` | `ViewIncident` |
+| `PUT /incidents/{incident}/postmortem` | `postmortems.Update` | `UpdateIncident` |
+| `POST/DELETE /incidents/{incident}/duplicates` | `duplicates` | `UpdateIncident` |
+| `POST /incidents/{incident}/tags` · `DELETE /incident-tags/{tag}` | `tags` | `ViewIncident` |
+| `POST/DELETE /incidents/{incident}/watchers` | `watchers` | `ViewIncident` |
+| `POST /incidents/{incident}/attachments` · `GET/DELETE /attachments/{attachment}` | `attachments` | `ViewIncident` (borrado por autor/admin) |
 
 El `Index` combina tres piezas: **búsqueda full-text** (`search.Query` con filtros de equipo/estado/severidad) cuando hay término, query normal si no; **paginación** (`Paginate(r, r.Page(9))`); y **estadísticas cacheadas** 30 s calculadas con 5 queries concurrentes (`task.Run`).
 
@@ -71,14 +76,28 @@ El `Store` crea el incidente, calcula `sla_due_at` según severidad, registra un
 
 `handlers/notifications` (lista, marcar todas, marcar una) sobre `user_notifications`. Se crean desde `actions.NotifyTeam` y `actions.NotifyMentions`, que además emiten `NotificationCreated` al canal privado del usuario para que la campana del layout se actualice en vivo.
 
+### Vistas de tickets
+
+| Ruta | Handler | Qué muestra |
+|---|---|---|
+| `GET /board` | `board.Index` | Kanban por estado con SLA marcado |
+| `GET /backlog` | `backlog.Index` | No resueltos, ordenados por severidad y SLA |
+| `GET /incidents/export` | `exports.Show` | CSV con los filtros del dashboard |
+| `GET /activity` | `activity.Index` | Feed de movimientos del equipo (live) |
+| `GET /status/{team}` | `statuspages.Show` | Página pública de estado por slug (sin login) |
+
+Cada movimiento relevante (alta, estado, comentario, asignación, tag, watcher, adjunto, postmortem, duplicado) se guarda en `activities` y se broadcastea como `ActivityRecorded` por el canal privado `teams.{id}`.
+
 ## API
 
-`routes/api.go`:
+`routes/api.go` (todas con guard Bearer y throttle 60/min; `GET /api/version` es público):
 
 | Ruta | Detalle |
 |---|---|
-| `GET /api/version` | Público |
-| `GET /api/incidents` | Guard Bearer + throttle 60/min. Filtros `status`, `severity`; paginado (`r.Page(15)`); solo incidentes de los equipos del usuario |
+| `GET /api/incidents` | Filtros `status`, `severity`; paginado; solo equipos del usuario |
+| `POST /api/incidents` | Crea (equipo por `team_id` o el primero del usuario) |
+| `GET /api/incidents/{incident}` | Detalle con reportero y asignado |
+| `POST /api/incidents/{incident}/status` | Cambia de estado con transición validada |
 
 ## Eventos, jobs, workflows y mail
 

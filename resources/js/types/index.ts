@@ -6,6 +6,9 @@ export interface User {
     avatar_path?: string | null;
     email_verified_at: string | null;
     onboarded_at?: string | null;
+    notify_email_mentions?: boolean;
+    notify_email_assignments?: boolean;
+    notify_email_comments?: boolean;
 }
 
 export interface Team {
@@ -91,6 +94,9 @@ export interface Incident {
     sla_due_at: string | null;
     created_at: string;
     updated_at: string;
+    postmortem?: string | null;
+    duplicate_of_id?: number | null;
+    duplicate_of?: Incident;
     user?: User;
     assignee?: User;
     tags?: IncidentTag[];

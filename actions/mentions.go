@@ -2,13 +2,17 @@ package actions
 
 import (
 	"context"
+
+	"go.laravel.com/auth"
 	"regexp"
 	"strings"
 
 	"go.laravel.com/event"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 
 	"app/events"
+	"app/mails"
 	"app/models"
 )
 
@@ -62,6 +66,16 @@ func NotifyMentions(ctx context.Context, teamID, exceptUserID int64, mentions ma
 			URL:     url,
 		}); err != nil {
 			return err
+		}
+
+		if member.User.NotifyMentions {
+			actor := "A teammate"
+			if user := auth.User[models.User](ctx); user != nil {
+				actor = user.Name
+			}
+			if err := mail.To(member.User.MailAddress()).Queue(ctx, mails.Mentioned{Message: message, URL: url, Actor: actor}); err != nil {
+				return err
+			}
 		}
 	}
 

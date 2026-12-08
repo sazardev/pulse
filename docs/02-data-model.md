@@ -16,6 +16,7 @@ Los modelos son structs Go normales (sin tipo base), con tags `json` y `db`, en 
 | `avatar_path` (nullable) | Ruta en el disco `public` |
 | `onboarded_at` (nullable) | Marca de onboarding completado |
 | `provider`, `provider_id` | Login social (Google/GitHub/Microsoft) |
+| `notify_mentions`, `notify_assigned`, `notify_comments` | Preferencias de email (por defecto activas) |
 
 Helpers: `CurrentUser(ctx)`, `MailAddress()`, `FeatureScope()`, `Handle()` (username o `userN`), `Initials()`, `IsOnboarded()`.
 
@@ -58,12 +59,22 @@ Flujo: `POST /team/invitations` → email con enlace `…/invitations/{token}` �
 | `severity` | `low`, `medium`, `high`, `critical` |
 | `status` | `open`, `acknowledged`, `investigating`, `resolved`, `closed` |
 | `acknowledged_at`, `resolved_at`, `closed_at`, `sla_due_at`, `escalated_at` | Marcas de tiempo del ciclo de vida |
+| `postmortem` | Análisis posterior (nullable) |
+| `duplicate_of_id` | Incidente original si es duplicado (self-relation `DuplicateOf`) |
 
 Índices `(team_id, status)`, `(status, severity)`, `created_at` y **full-text sobre `description`** (búsqueda). `Incident.Number()` devuelve `INC-0004`; `CanTransition(from, to)` valida el ciclo de vida.
 
 **`comments`**: comentarios de un incidente (`incident_id`, `user_id`, `body`).
 
-**`activities`**: auditoría del incidente (`action`, `description`, `user_id`).
+**`activities`**: auditoría de movimientos (`action`, `description`, `user_id`, `team_id` para el feed global por equipo).
+
+### Colaboración de tickets
+
+**`incident_tags`**: etiquetas libres por incidente (`tag`), únicas por incidente.
+
+**`incident_watchers`**: quién sigue un incidente; recibe email de comentarios si lo permite.
+
+**`attachments`**: archivos del incidente (`name`, `path` en el disco público, `mime`, `size`), con descarga autorizada.
 
 ### Chat
 
