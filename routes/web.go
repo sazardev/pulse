@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -52,8 +53,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/email/verify", verification.Notice).Name("verification.notice")
-		route.Post("/email/verification-notification", verification.Resend)
-		route.Get("/email/verify/{id}/{hash}", verification.Verify).Name("verification.verify")
+		route.Post("/email/verification-notification", verification.Resend).
+			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-resend"))
+		route.Get("/email/verify/{id}/{hash}", verification.Verify).Name("verification.verify").
+			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 
 		route.Post("/logout", sessions.Destroy).Name("logout")
 

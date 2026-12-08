@@ -83,7 +83,7 @@ export default function Index({ incidents, filters, stats, severities, statuses 
                 ))}
             </div>
 
-            <Form action="/" method="get" className="mt-6 flex flex-wrap items-center gap-2">
+            <Form action="/app" method="get" className="mt-6 flex flex-wrap items-center gap-2">
                 <input
                     name="search"
                     defaultValue={filters.search}

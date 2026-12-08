@@ -39,15 +39,18 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	user := models.CurrentUser(r)
-
-	general, err := actions.GeneralConversation(r, team, user.ID)
+	conversation, err := model.FromRoute[models.Conversation](r, "conversation")
 	if err != nil {
 		return web.Fail(err)
 	}
+	if conversation.TeamID != team.ID || !conversation.IsGeneral() {
+		return web.Abort(404)
+	}
+
+	user := models.CurrentUser(r)
 
 	message := models.Message{
-		ConversationID: general.ID,
+		ConversationID: conversation.ID,
 		UserID:         user.ID,
 		Body:           form.Body,
 		Kind:           models.MessageKindAnnouncement,
@@ -56,12 +59,12 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	url := "/chat/" + strconv.FormatInt(general.ID, 10)
+	url := "/chat/" + strconv.FormatInt(conversation.ID, 10)
 	if err := actions.NotifyTeam(r, team.ID, user.ID, "announcement", "Announcement: "+form.Body, url); err != nil {
 		return web.Fail(err)
 	}
 
-	if err := event.Dispatch(r, events.ChatUpdated{ConversationID: general.ID}); err != nil {
+	if err := event.Dispatch(r, events.ChatUpdated{ConversationID: conversation.ID}); err != nil {
 		return web.Fail(err)
 	}
 

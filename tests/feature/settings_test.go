@@ -189,3 +189,23 @@ func TestUsersCanDeleteTheirAccount(t *testing.T) {
 
 	client.AssertDatabaseMissing("users", map[string]any{"id": user.ID})
 }
+
+func TestReuploadingAnAvatarKeepsTheFile(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	user := client.Create(factories.User)
+
+	for range 2 {
+		client.ActingAs(&user).From("/settings/profile").
+			Upload("/settings/avatar", nil, webtest.FakeImage("avatar", "me.png", 64, 64)).
+			AssertRedirectBack()
+	}
+
+	updated, err := model.Find[models.User](client.Context(), user.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.AvatarPath == nil {
+		t.Fatal("expected an avatar path")
+	}
+	client.Disk("public").AssertExists(*updated.AvatarPath)
+}

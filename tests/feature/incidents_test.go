@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"strconv"
 	"testing"
+	"time"
 
 	"go.laravel.com/broadcast"
 	"go.laravel.com/broadcasttest"
@@ -294,4 +295,42 @@ func TestAcknowledgedIncidentsAreNotEscalated(t *testing.T) {
 
 func itoa(id int64) string {
 	return strconv.FormatInt(id, 10)
+}
+
+func TestChangingSeverityRecomputesTheSLA(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	incident := tests.Incident(client, team, owner)
+
+	client.ActingAs(&owner).Put(client.Route("incidents.update", "incident", incident.ID), url.Values{
+		"title":       {"SLA check"},
+		"description": {"Changing severity should move the deadline."},
+		"category":    {"outage"},
+		"severity":    {models.SeverityCritical},
+	}).AssertRedirectToRoute("incidents.show", "incident", incident.ID)
+
+	updated, err := model.Find[models.Incident](client.Context(), incident.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.SLADueAt == nil || updated.SLADueAt.Before(time.Now().Add(3*time.Hour)) {
+		t.Errorf("expected a ~4h SLA deadline for a critical incident, got %v", updated.SLADueAt)
+	}
+}
+
+func TestStatusChangesNotifyTheTeam(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	member := client.Create(factories.User)
+	tests.Join(client, team, member, models.RoleMember)
+	incident := tests.Incident(client, team, owner)
+
+	client.ActingAs(&owner).Post(
+		client.Route("incidentstatuses.store", "incident", incident.ID),
+		url.Values{"status": {models.StatusAcknowledged}},
+	).AssertRedirectToRoute("incidents.show", "incident", incident.ID)
+
+	client.AssertDatabaseHas("user_notifications", map[string]any{"user_id": member.ID, "type": "status"})
 }

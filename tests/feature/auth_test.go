@@ -53,6 +53,7 @@ func TestNotOnboardedUsersAreSentToOnboarding(t *testing.T) {
 func TestOnboardingCanBeCompleted(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User.State(factories.NotOnboarded))
+	tests.Team(client, user, models.RoleOwner)
 
 	client.ActingAs(&user).Post("/onboarding", url.Values{}).AssertRedirect("/app")
 
@@ -144,4 +145,12 @@ func TestUsersCanLogOut(t *testing.T) {
 
 	client.ActingAs(&user).Post("/logout", url.Values{}).AssertRedirect("/login")
 	client.Get("/app").AssertRedirect("/login")
+}
+
+func TestOnboardingRequiresATeam(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User.State(factories.NotOnboarded))
+
+	client.ActingAs(&user).From("/onboarding").Post("/onboarding", url.Values{}).
+		AssertRedirectBackWithErrors("team")
 }

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -52,6 +53,10 @@ func Store(r *web.Request) *web.Response {
 
 	user := models.User{Name: form.Name, Email: form.Email, Username: &username, Password: hashed}
 	if err := model.Create(r, &user); err != nil {
+		if db.IsUniqueViolation(err) {
+			return web.Invalid("email", "That email or username is already taken.")
+		}
+
 		return web.Fail(err)
 	}
 

@@ -13,6 +13,7 @@ Esta carpeta explica el proyecto y el código **paso a paso**:
 | [05-walkthrough.md](05-walkthrough.md) | Recorrido guiado: arranque, login, crear un incidente y enviar un mensaje de chat, línea a línea. |
 | [06-testing.md](06-testing.md) | Cómo están organizados los 84 tests, helpers y fakes, y cómo ejecutarlos. |
 | [07-operations.md](07-operations.md) | Variables de entorno, comandos, tareas programadas, despliegue y troubleshooting. |
+| [08-opinions-and-scenarios.md](08-opinions-and-scenarios.md) | Lo opinado del framework y nuestras decisiones, estructura de archivos, arquitectura, mejores usos, casos y escenarios (incluido dónde NO encaja). |
 
 ## Resumen rápido
 

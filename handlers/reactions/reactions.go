@@ -57,7 +57,7 @@ func Store(r *web.Request) *web.Response {
 		}
 
 		reaction := models.MessageReaction{MessageID: message.ID, UserID: user.ID, Emoji: form.Emoji}
-		if err := model.Create(r, &reaction); err != nil {
+		if err := model.Create(r, &reaction); err != nil && !db.IsUniqueViolation(err) {
 			return web.Fail(err)
 		}
 	} else if err := model.Delete(r, &existing); err != nil {

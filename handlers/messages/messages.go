@@ -49,14 +49,16 @@ func Store(r *web.Request) *web.Response {
 		Kind:           models.MessageKindMessage,
 	}
 
+	var parent *models.Message
 	if form.ParentID != nil {
-		parent, err := model.Query[models.Message]().
+		found, err := model.Query[models.Message]().
 			Where("id", "=", *form.ParentID).
 			Where("conversation_id", "=", conversation.ID).
 			First(r)
 		if err != nil {
 			return web.Invalid("parent_id", "The message you're replying to doesn't exist here.")
 		}
+		parent = &found
 		message.ParentID = &parent.ID
 	}
 
@@ -68,6 +70,18 @@ func Store(r *web.Request) *web.Response {
 	mentions := actions.ExtractMentions(form.Body)
 	if err := actions.NotifyMentions(r, conversation.TeamID, user.ID, mentions, user.Name+" mentioned you in the chat", url); err != nil {
 		return web.Fail(err)
+	}
+
+	if parent != nil && parent.UserID != user.ID {
+		reply := models.UserNotification{
+			UserID:  parent.UserID,
+			Type:    "reply",
+			Message: user.Name + " replied to your message",
+			URL:     &url,
+		}
+		if err := model.Create(r, &reply); err != nil {
+			return web.Fail(err)
+		}
 	}
 
 	if err := event.Dispatch(r, events.ChatUpdated{ConversationID: conversation.ID}); err != nil {

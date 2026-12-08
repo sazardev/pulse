@@ -158,7 +158,7 @@ export default function Show({
                         </div>
                     </header>
 
-                    <div className="border-b border-zinc-800 p-2 lg:hidden">
+                    <div className="space-y-2 border-b border-zinc-800 p-2 lg:hidden">
                         <div className="flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Conversations">
                             {conversations.map((item) => (
                                 <Link
@@ -183,6 +183,7 @@ export default function Show({
                                 </Link>
                             ))}
                         </div>
+                        <NewChatForm members={members} currentUserId={currentUserId} />
                     </div>
 
                     <div

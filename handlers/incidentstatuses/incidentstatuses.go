@@ -1,6 +1,8 @@
 package incidentstatuses
 
 import (
+	"strconv"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/event"
@@ -64,6 +66,11 @@ func Store(r *web.Request) *web.Response {
 
 	user := models.CurrentUser(r)
 	if err := actions.RecordActivity(r, &incident, user.ID, "status", "changed the status to "+form.Status); err != nil {
+		return web.Fail(err)
+	}
+
+	url := "/incidents/" + strconv.FormatInt(incident.ID, 10)
+	if err := actions.NotifyTeam(r, incident.TeamID, user.ID, "status", user.Name+" marked "+incident.Number()+" as "+form.Status, url); err != nil {
 		return web.Fail(err)
 	}
 

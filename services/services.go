@@ -9,7 +9,6 @@ import (
 
 type Services struct {
 	AppURL          string
-	OnCallEmail     string
 	OnCallPhone     string
 	AlertWebhookURL string
 	SlackWebhookURL string
@@ -19,7 +18,6 @@ type Services struct {
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		AppURL:          env.String("APP_URL", "http://localhost:8000"),
-		OnCallEmail:     env.String("ON_CALL_EMAIL", "on-call@example.com"),
 		OnCallPhone:     env.String("ON_CALL_PHONE", ""),
 		AlertWebhookURL: env.String("ALERT_WEBHOOK_URL", ""),
 		SlackWebhookURL: env.String("SLACK_WEBHOOK_URL", ""),

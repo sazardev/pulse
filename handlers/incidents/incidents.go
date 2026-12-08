@@ -91,6 +91,30 @@ func Index(r *web.Request) *web.Response {
 		}
 
 		incidents, err = query.Paginate(r, r.Page(9))
+		if err != nil {
+			return web.Fail(err)
+		}
+
+		userIDs := []int64{}
+		for _, incident := range incidents.Items() {
+			userIDs = append(userIDs, incident.UserID)
+		}
+		users, err := model.Query[models.User]().WhereIn("id", userIDs).Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		byID := map[int64]models.User{}
+		for _, user := range users {
+			byID[user.ID] = user
+		}
+		incidents = incidents.Map(func(incident models.Incident) models.Incident {
+			if user, ok := byID[incident.UserID]; ok {
+				found := user
+				incident.User = &found
+			}
+
+			return incident
+		})
 	} else {
 		incidents, err = filter(team.ID, filters).With("user").With("assignee").Latest("created_at").Paginate(r, r.Page(9))
 	}
@@ -298,6 +322,10 @@ func Update(r *web.Request) *web.Response {
 	incident.Title = form.Title
 	incident.Description = form.Description
 	incident.Category = form.Category
+	if incident.Severity != form.Severity {
+		due := date.Now(r).Add(slaWindows[form.Severity])
+		incident.SLADueAt = &due
+	}
 	incident.Severity = form.Severity
 	if err := model.Save(r, &incident); err != nil {
 		return web.Fail(err)
@@ -351,8 +379,4 @@ func filter(teamID int64, filters Filters) *model.Builder[models.Incident] {
 	}
 
 	return query
-}
-
-func Summary(incident models.Incident) string {
-	return fmt.Sprintf("#%d %s", incident.ID, incident.Title)
 }

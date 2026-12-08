@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -38,8 +39,13 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if !exists {
-		member := models.TeamMember{TeamID: invitation.TeamID, UserID: user.ID, Role: invitation.Role}
-		if err := model.Create(r, &member); err != nil {
+		role := invitation.Role
+		if role != models.RoleAdmin && role != models.RoleMember {
+			role = models.RoleMember
+		}
+
+		member := models.TeamMember{TeamID: invitation.TeamID, UserID: user.ID, Role: role}
+		if err := model.Create(r, &member); err != nil && !db.IsUniqueViolation(err) {
 			return web.Fail(err)
 		}
 	}

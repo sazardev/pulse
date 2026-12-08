@@ -34,6 +34,14 @@ func Show(r *web.Request) *web.Response {
 func Update(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
+	teams, err := model.Query[models.TeamMember]().Where("user_id", "=", user.ID).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if teams == 0 {
+		return web.Invalid("team", "Create or join a team first.")
+	}
+
 	now := date.Now(r)
 	user.OnboardedAt = &now
 	if err := model.Save(r, user); err != nil {

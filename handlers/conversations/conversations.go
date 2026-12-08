@@ -106,8 +106,8 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("Chat/Show", inertia.Props{
 		"conversation":  conversation,
 		"messages":      inertia.Live(messages, events.ChatUpdated{ConversationID: conversation.ID}),
-		"conversations": conversations,
-		"unreadCounts":  unread,
+		"conversations": inertia.Live(conversations, events.ChatUpdated{ConversationID: conversation.ID}),
+		"unreadCounts":  inertia.Live(unread, events.ChatUpdated{ConversationID: conversation.ID}),
 		"members":       members,
 		"canAnnounce":   role == models.RoleOwner || role == models.RoleAdmin,
 		"reactions":     models.ReactionKeys,
@@ -197,8 +197,11 @@ func markRead(r *web.Request, conversationID, userID int64) error {
 		}
 
 		member = models.ConversationMember{ConversationID: conversationID, UserID: userID, LastReadAt: &now}
+		if err := model.Create(r, &member); err != nil && !db.IsUniqueViolation(err) {
+			return err
+		}
 
-		return model.Create(r, &member)
+		return nil
 	}
 
 	member.LastReadAt = &now

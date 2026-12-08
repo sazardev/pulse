@@ -162,3 +162,44 @@ func TestChatUpdatesAreBroadcastOnPrivateChannels(t *testing.T) {
 		return true
 	})
 }
+
+func TestAnnouncementsOnlyGoToTheGeneralChat(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	private := client.Create(factories.Conversation, func(conversation *models.Conversation) {
+		conversation.TeamID = team.ID
+		conversation.CreatedBy = owner.ID
+		conversation.Type = models.ConversationPrivate
+	})
+
+	client.ActingAs(&owner).Post(
+		client.Route("announcements.store", "conversation", private.ID),
+		url.Values{"body": {"Sneaky announcement"}},
+	).AssertStatus(404)
+
+	client.AssertDatabaseMissing("messages", map[string]any{"body": "Sneaky announcement"})
+}
+
+func TestRepliesNotifyTheParentAuthor(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	team := tests.Team(client, owner, models.RoleOwner)
+	member := client.Create(factories.User)
+	tests.Join(client, team, member, models.RoleMember)
+	conversation := client.Create(factories.Conversation, func(conversation *models.Conversation) {
+		conversation.TeamID = team.ID
+		conversation.CreatedBy = owner.ID
+	})
+	parent := client.Create(factories.Message, func(message *models.Message) {
+		message.ConversationID = conversation.ID
+		message.UserID = member.ID
+	})
+
+	client.ActingAs(&owner).Post(
+		client.Route("messages.store", "conversation", conversation.ID),
+		url.Values{"body": {"On it"}, "parent_id": {itoa(parent.ID)}},
+	).AssertRedirectToRoute("conversations.show", "conversation", conversation.ID)
+
+	client.AssertDatabaseHas("user_notifications", map[string]any{"user_id": member.ID, "type": "reply"})
+}

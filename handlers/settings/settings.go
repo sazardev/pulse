@@ -2,6 +2,7 @@ package settings
 
 import (
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -71,6 +72,10 @@ func UpdateProfileHandler(r *web.Request) *web.Response {
 		user.EmailVerifiedAt = nil
 	}
 	if err := model.Save(r, user); err != nil {
+		if db.IsUniqueViolation(err) {
+			return web.Invalid("email", "That email or username is already taken.")
+		}
+
 		return web.Fail(err)
 	}
 
@@ -114,7 +119,7 @@ func UpdateAvatarHandler(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if previous != nil {
+	if previous != nil && *previous != path {
 		_ = storage.Use("public").Delete(r, *previous)
 	}
 
