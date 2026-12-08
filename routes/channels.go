@@ -24,6 +24,15 @@ func Channels(channel *routing.Channels) {
 		return models.CanAccessConversation(r, &conversation, user.ID)
 	})
 
+	channel.Private("teams.{team}", func(r *web.Request, user *models.User) (bool, error) {
+		team, err := model.FromRoute[models.Team](r, "team")
+		if err != nil {
+			return false, err
+		}
+
+		return models.IsTeamMember(r, team.ID, user.ID)
+	})
+
 	channel.Private("users.{user}", func(r *web.Request, user *models.User) (bool, error) {
 		return r.PathValue("user") == strconv.FormatInt(user.ID, 10), nil
 	})

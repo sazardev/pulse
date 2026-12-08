@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/event"
 	"go.laravel.com/inertia"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -13,6 +14,7 @@ import (
 
 	"app/actions"
 	"app/events"
+	"app/mails"
 	"app/models"
 )
 
@@ -24,6 +26,14 @@ func (f *StoreComment) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Body, rule.Required, rule.Max(2000)),
 	)
+}
+
+func summary(body string) string {
+	if len(body) <= 140 {
+		return body
+	}
+
+	return body[:140] + "…"
 }
 
 func Store(r *web.Request) *web.Response {
@@ -64,6 +74,27 @@ func Store(r *web.Request) *web.Response {
 	mentions := actions.ExtractMentions(form.Body)
 	if err := actions.NotifyMentions(r, incident.TeamID, user.ID, mentions, user.Name+" mentioned you on "+incident.Title, url); err != nil {
 		return web.Fail(err)
+	}
+
+	watchers, err := model.Query[models.IncidentWatcher]().
+		Where("incident_id", "=", incident.ID).
+		With("user").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	for _, watcher := range watchers {
+		if watcher.UserID == user.ID || watcher.User == nil {
+			continue
+		}
+		if err := mail.To(watcher.User.MailAddress()).Queue(r, mails.IncidentActivity{
+			Incident: incident,
+			URL:      url,
+			Actor:    user.Name,
+			Summary:  summary(form.Body),
+		}); err != nil {
+			return web.Fail(err)
+		}
 	}
 
 	if err := event.Dispatch(r, events.IncidentUpdated{

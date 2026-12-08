@@ -1,4 +1,4 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 
 import { BackLink } from '../../components/page';
 import AppLayout from '../../layouts/AppLayout';

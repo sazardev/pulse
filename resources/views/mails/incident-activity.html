@@ -1,0 +1,12 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>New activity on an incident you watch</h1>
+<p>{{.Actor}} wrote on <strong>{{.Incident.Title}}</strong>:</p>
+
+{{template "mail::panel" (render "summary" .)}}
+
+{{template "mail::button" (dict "Label" "View the incident" "URL" .URL)}}
+{{end}}
+
+{{define "summary"}}{{.Summary}}{{end}}

@@ -1,5 +1,18 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Bell, ChevronDown, KeyRound, LogOut, MessagesSquare, ShieldCheck, Siren, User, Users } from 'lucide-react';
+import {
+    Bell,
+    ChevronDown,
+    Columns3,
+    History,
+    KeyRound,
+    ListTodo,
+    LogOut,
+    MessagesSquare,
+    ShieldCheck,
+    Siren,
+    User,
+    Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { useEcho } from '@laravel/echo-react';
@@ -33,6 +46,15 @@ export default function AppLayout({ children }: PropsWithChildren) {
                     <nav className="mt-4 flex flex-1 flex-col gap-1 text-sm">
                         <NavLink href="/app" icon={Siren}>
                             Incidents
+                        </NavLink>
+                        <NavLink href="/board" icon={Columns3}>
+                            Board
+                        </NavLink>
+                        <NavLink href="/backlog" icon={ListTodo}>
+                            Backlog
+                        </NavLink>
+                        <NavLink href="/activity" icon={History}>
+                            Activity
                         </NavLink>
                         <NavLink href="/chat" icon={MessagesSquare}>
                             Chat

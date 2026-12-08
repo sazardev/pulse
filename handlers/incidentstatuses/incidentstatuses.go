@@ -1,11 +1,10 @@
 package incidentstatuses
 
 import (
+	"errors"
 	"strconv"
 
 	"go.laravel.com/auth"
-	"go.laravel.com/date"
-	"go.laravel.com/event"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -13,7 +12,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
-	"app/events"
 	"app/models"
 )
 
@@ -42,25 +40,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if !models.CanTransition(incident.Status, form.Status) {
-		return web.Invalid("status", "The incident can't move to that status.")
-	}
+	if err := actions.ChangeStatus(r, &incident, form.Status); err != nil {
+		if errors.Is(err, actions.ErrInvalidTransition) {
+			return web.Invalid("status", "The incident can't move to that status.")
+		}
 
-	now := date.Now(r)
-	switch form.Status {
-	case models.StatusAcknowledged:
-		incident.AcknowledgedAt = &now
-	case models.StatusResolved:
-		incident.ResolvedAt = &now
-	case models.StatusClosed:
-		incident.ClosedAt = &now
-	case models.StatusOpen:
-		incident.ResolvedAt = nil
-		incident.ClosedAt = nil
-	}
-	incident.Status = form.Status
-
-	if err := model.Save(r, &incident); err != nil {
 		return web.Fail(err)
 	}
 
@@ -71,15 +55,6 @@ func Store(r *web.Request) *web.Response {
 
 	url := "/incidents/" + strconv.FormatInt(incident.ID, 10)
 	if err := actions.NotifyTeam(r, incident.TeamID, user.ID, "status", user.Name+" marked "+incident.Number()+" as "+form.Status, url); err != nil {
-		return web.Fail(err)
-	}
-
-	if err := event.Dispatch(r, events.IncidentUpdated{
-		IncidentID: incident.ID,
-		Title:      incident.Title,
-		Status:     incident.Status,
-		Severity:   incident.Severity,
-	}); err != nil {
 		return web.Fail(err)
 	}
 

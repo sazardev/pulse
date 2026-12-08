@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/cache"
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/event"
 	"go.laravel.com/feature"
 	"go.laravel.com/head"
@@ -27,17 +28,11 @@ import (
 	teamctx "app/support/teams"
 )
 
-var slaWindows = map[string]time.Duration{
-	models.SeverityCritical: 4 * time.Hour,
-	models.SeverityHigh:     8 * time.Hour,
-	models.SeverityMedium:   24 * time.Hour,
-	models.SeverityLow:      72 * time.Hour,
-}
-
 type Filters struct {
 	Status   string `json:"status"`
 	Severity string `json:"severity"`
 	Search   string `json:"search"`
+	Tag      string `json:"tag" transform:"lowercase"`
 }
 
 type StoreIncident struct {
@@ -116,7 +111,7 @@ func Index(r *web.Request) *web.Response {
 			return incident
 		})
 	} else {
-		incidents, err = filter(team.ID, filters).With("user").With("assignee").Latest("created_at").Paginate(r, r.Page(9))
+		incidents, err = Filtered(team.ID, filters).With("user").With("assignee").With("tags").Latest("created_at").Paginate(r, r.Page(9))
 	}
 	if err != nil {
 		return web.Fail(err)
@@ -151,10 +146,17 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	mttr, daily, err := analytics(r, team.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Incidents/Index", inertia.Props{
 		"incidents":  incidents,
 		"filters":    filters,
 		"stats":      stats,
+		"mttr":       mttr,
+		"daily":      daily,
 		"severities": models.Severities,
 		"statuses":   models.Statuses,
 	})
@@ -184,7 +186,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	due := date.Now(r).Add(slaWindows[form.Severity])
+	due := date.Now(r).Add(models.SLAWindow(form.Severity))
 	incident := models.Incident{
 		TeamID:      team.ID,
 		UserID:      user.ID,
@@ -276,14 +278,41 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
+	attachments, err := model.Query[models.Attachment]().
+		Where("incident_id", "=", incident.ID).
+		With("user").
+		Oldest("id").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	watching, err := model.Query[models.IncidentWatcher]().
+		Where("incident_id", "=", incident.ID).
+		Where("user_id", "=", user.ID).
+		Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	watchers, err := model.Query[models.IncidentWatcher]().
+		Where("incident_id", "=", incident.ID).
+		Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Incidents/Show", inertia.Props{
-		"incident":   inertia.Live(incident, events.IncidentUpdated{IncidentID: incident.ID}),
-		"comments":   comments,
-		"activities": activities,
-		"members":    members,
-		"canEdit":    user.ID == incident.UserID || role == models.RoleOwner || role == models.RoleAdmin,
-		"canAssign":  user.ID == incident.UserID || role == models.RoleOwner || role == models.RoleAdmin,
-		"allowed":    allowed,
+		"incident":    inertia.Live(incident, events.IncidentUpdated{IncidentID: incident.ID}),
+		"comments":    comments,
+		"activities":  activities,
+		"members":     members,
+		"canEdit":     user.ID == incident.UserID || role == models.RoleOwner || role == models.RoleAdmin,
+		"canAssign":   user.ID == incident.UserID || role == models.RoleOwner || role == models.RoleAdmin,
+		"allowed":     allowed,
+		"attachments": attachments,
+		"watching":    watching,
+		"watchers":    watchers,
 	})
 }
 
@@ -323,7 +352,7 @@ func Update(r *web.Request) *web.Response {
 	incident.Description = form.Description
 	incident.Category = form.Category
 	if incident.Severity != form.Severity {
-		due := date.Now(r).Add(slaWindows[form.Severity])
+		due := date.Now(r).Add(models.SLAWindow(form.Severity))
 		incident.SLADueAt = &due
 	}
 	incident.Severity = form.Severity
@@ -369,13 +398,59 @@ func Destroy(r *web.Request) *web.Response {
 	return web.RedirectRoute("dashboard")
 }
 
-func filter(teamID int64, filters Filters) *model.Builder[models.Incident] {
+func analytics(r *web.Request, teamID int64) (float64, []map[string]any, error) {
+	resolved, err := model.Query[models.Incident]().
+		Where("team_id", "=", teamID).
+		WhereNotNull("resolved_at").
+		Get(r)
+	if err != nil {
+		return 0, nil, err
+	}
+
+	var total time.Duration
+	for _, incident := range resolved {
+		total += incident.ResolvedAt.Sub(incident.CreatedAt)
+	}
+	mttr := 0.0
+	if len(resolved) > 0 {
+		mttr = total.Hours() / float64(len(resolved))
+	}
+
+	now := date.Now(r)
+	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).AddDate(0, 0, -13)
+	recent, err := model.Query[models.Incident]().
+		Where("team_id", "=", teamID).
+		Where("created_at", ">=", start).
+		Get(r)
+	if err != nil {
+		return 0, nil, err
+	}
+
+	counts := map[string]int{}
+	for _, incident := range recent {
+		counts[incident.CreatedAt.Format("2006-01-02")]++
+	}
+
+	daily := make([]map[string]any, 0, 14)
+	for i := 0; i < 14; i++ {
+		day := start.AddDate(0, 0, i).Format("2006-01-02")
+		daily = append(daily, map[string]any{"day": day, "count": counts[day]})
+	}
+
+	return mttr, daily, nil
+}
+
+// Filtered builds the incident query shared by the dashboard and the CSV export.
+func Filtered(teamID int64, filters Filters) *model.Builder[models.Incident] {
 	query := model.Query[models.Incident]().Where("team_id", "=", teamID)
 	if filters.Status != "" {
 		query = query.Where("status", "=", filters.Status)
 	}
 	if filters.Severity != "" {
 		query = query.Where("severity", "=", filters.Severity)
+	}
+	if filters.Tag != "" {
+		query = query.WhereIn("id", db.Table("incident_tags").Select("incident_id").Where("tag", "=", filters.Tag))
 	}
 
 	return query

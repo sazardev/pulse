@@ -1,4 +1,7 @@
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
+import { ExternalLink } from 'lucide-react';
+
+import ConfirmButton from '../../components/ConfirmButton';
 
 import { Avatar, formatDate, RoleBadge } from '../../components/ui';
 import AppLayout from '../../layouts/AppLayout';
@@ -16,14 +19,25 @@ interface Props {
 }
 
 export default function Show({ team, members, invitations, role, canManage, canAssign, canDelete }: Props) {
+    const { auth } = usePage().props as { auth?: { user?: { email_verified_at: string | null } | null } };
+
     return (
         <AppLayout>
             <div className="mx-auto max-w-4xl space-y-8">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-white">{team.name}</h1>
-                        <p className="mt-1 text-sm text-zinc-400">
+                        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
                             {team.slug} · your role: <RoleBadge role={role} />
+                            <a
+                                href={`/status/${team.slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-xs text-zinc-500 underline underline-offset-4 transition hover:text-zinc-300"
+                            >
+                                Public status page
+                                <ExternalLink className="size-3" />
+                            </a>
                         </p>
                     </div>
                 </div>
@@ -113,6 +127,14 @@ export default function Show({ team, members, invitations, role, canManage, canA
                 {canManage && (
                     <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
                         <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Invite someone</h2>
+                        {!auth?.user?.email_verified_at && (
+                            <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+                                Verify your email first.{' '}
+                                <a href="/email/verify" className="underline underline-offset-4">
+                                    Resend the link
+                                </a>
+                            </p>
+                        )}
                         <Form action="/team/invitations" method="post" className="mt-3 flex flex-wrap items-end gap-3">
                             {({ processing, errors }) => (
                                 <>
@@ -183,14 +205,13 @@ export default function Show({ team, members, invitations, role, canManage, canA
                             Deleting the team removes its incidents, comments and invitations.
                         </p>
                         <Form action="/team" method="delete" className="mt-3">
-                            {({ processing }) => (
-                                <button
-                                    type="submit"
-                                    disabled={processing}
+                            {() => (
+                                <ConfirmButton
+                                    confirmLabel="Yes, delete the team"
                                     className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm text-red-300 transition hover:bg-red-500/20"
                                 >
                                     Delete team
-                                </button>
+                                </ConfirmButton>
                             )}
                         </Form>
                     </section>

@@ -9,9 +9,14 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/activity"
 	"app/handlers/announcements"
+	"app/handlers/attachments"
+	"app/handlers/backlog"
+	"app/handlers/board"
 	"app/handlers/comments"
 	"app/handlers/conversations"
+	"app/handlers/exports"
 	"app/handlers/home"
 	"app/handlers/incidentassignments"
 	"app/handlers/incidents"
@@ -28,15 +33,19 @@ import (
 	"app/handlers/sessions"
 	"app/handlers/settings"
 	"app/handlers/sociallogin"
+	"app/handlers/statuspages"
+	"app/handlers/tags"
 	"app/handlers/teams"
 	"app/handlers/teamswitches"
 	"app/handlers/tokens"
 	"app/handlers/verification"
+	"app/handlers/watchers"
 	teamctx "app/support/teams"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show)
+	route.Get("/status/{team}", statuspages.Show)
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
@@ -81,7 +90,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/settings/sessions", settings.DestroySessionsHandler)
 		route.Delete("/settings/account", settings.DestroyAccountHandler)
 		route.Get("/settings/tokens", tokens.Index)
-		route.Post("/settings/tokens", tokens.Store)
+		route.Post("/settings/tokens", tokens.Store).Middleware(auth.RequireVerifiedEmail{})
 		route.Delete("/settings/tokens/{token}", tokens.Destroy).Name("tokens.destroy")
 
 		route.Get("/invitations/{token}", invitations.Show)
@@ -103,21 +112,34 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/team", teams.Show)
 		route.Put("/team", teams.Update)
 		route.Delete("/team", teams.Destroy)
-		route.Post("/team/invitations", invitations.Store).Name("invitations.store")
+		route.Post("/team/invitations", invitations.Store).
+			Middleware(auth.RequireVerifiedEmail{}).
+			Name("invitations.store")
 		route.Delete("/team/invitations/{invitation}", invitations.Destroy).Name("invitations.destroy")
 		route.Put("/team/members/{member}", members.Update).Name("members.update")
 		route.Delete("/team/members/{member}", members.Destroy).Name("members.destroy")
 
+		route.Get("/activity", activity.Index)
+		route.Get("/board", board.Index)
+		route.Get("/backlog", backlog.Index)
 		route.Get("/incidents/create", incidents.Create).Name("incidents.create")
+		route.Get("/incidents/export", exports.Show).Name("incidents.export")
 		route.Post("/incidents", incidents.Store).Name("incidents.store")
 		route.Get("/incidents/{incident}", incidents.Show).Name("incidents.show")
 		route.Get("/incidents/{incident}/edit", incidents.Edit).Name("incidents.edit")
 		route.Put("/incidents/{incident}", incidents.Update).Name("incidents.update")
 		route.Delete("/incidents/{incident}", incidents.Destroy).Name("incidents.destroy")
 		route.Post("/incidents/{incident}/comments", comments.Store).Name("comments.store")
-		route.Post("/incidents/{incident}/status", incidentstatuses.Store).Name("incidentstatuses.store").Name("incidentstatuses.store")
-		route.Post("/incidents/{incident}/assignments", incidentassignments.Store).Name("incidentassignments.store").Name("incidentassignments.store")
-		route.Delete("/incidents/{incident}/assignments", incidentassignments.Destroy).Name("incidentassignments.destroy").Name("incidentassignments.destroy")
+		route.Post("/incidents/{incident}/status", incidentstatuses.Store).Name("incidentstatuses.store")
+		route.Post("/incidents/{incident}/tags", tags.Store).Name("tags.store")
+		route.Delete("/incident-tags/{tag}", tags.Destroy).Name("tags.destroy")
+		route.Post("/incidents/{incident}/watchers", watchers.Store).Name("watchers.store")
+		route.Delete("/incidents/{incident}/watchers", watchers.Destroy).Name("watchers.destroy")
+		route.Post("/incidents/{incident}/attachments", attachments.Store).Name("attachments.store")
+		route.Get("/attachments/{attachment}", attachments.Show).Name("attachments.show")
+		route.Delete("/attachments/{attachment}", attachments.Destroy).Name("attachments.destroy")
+		route.Post("/incidents/{incident}/assignments", incidentassignments.Store).Name("incidentassignments.store")
+		route.Delete("/incidents/{incident}/assignments", incidentassignments.Destroy).Name("incidentassignments.destroy")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

@@ -152,7 +152,7 @@ type UpdatePassword struct {
 func (f *UpdatePassword) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.CurrentPassword, rule.Required, auth.CurrentPassword),
-		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
+		rule.Field(&f.Password, rule.Required, rule.Password, hash.Password, rule.Confirmed),
 	)
 }
 

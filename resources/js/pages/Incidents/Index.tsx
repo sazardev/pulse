@@ -1,13 +1,15 @@
 import { Form, Link } from '@inertiajs/react';
+import { Download } from 'lucide-react';
 
-import { Avatar, formatDate, SeverityBadge, StatusBadge } from '../../components/ui';
+import { formatDate, SeverityBadge, StatusBadge } from '../../components/ui';
 import AppLayout from '../../layouts/AppLayout';
-import type { Incident, Paginated } from '../../types';
+import type { DailyCount, Incident, Paginated } from '../../types';
 
 interface Filters {
     status: string;
     severity: string;
     search: string;
+    tag: string;
 }
 
 interface Props {
@@ -16,6 +18,8 @@ interface Props {
     stats: Record<string, number>;
     severities: string[];
     statuses: string[];
+    mttr: number;
+    daily: DailyCount[];
 }
 
 function pageUrl(page: number): string {
@@ -58,7 +62,7 @@ function Pagination({ paginator }: { paginator: Paginated<unknown> }) {
     );
 }
 
-export default function Index({ incidents, filters, stats, severities, statuses }: Props) {
+export default function Index({ incidents, filters, stats, severities, statuses, mttr, daily }: Props) {
     return (
         <AppLayout>
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -66,12 +70,21 @@ export default function Index({ incidents, filters, stats, severities, statuses 
                     <h1 className="text-2xl font-semibold tracking-tight text-white">Incidents</h1>
                     <p className="mt-1 text-sm text-zinc-400">Everything your team is dealing with right now.</p>
                 </div>
-                <Link
-                    href="/incidents/create"
-                    className="rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-red-400"
-                >
-                    Report incident
-                </Link>
+                <div className="flex gap-2">
+                    <a
+                        href={`/incidents/export${window.location.search}`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800"
+                    >
+                        <Download className="size-4" />
+                        CSV
+                    </a>
+                    <Link
+                        href="/incidents/create"
+                        className="rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-red-400"
+                    >
+                        Report incident
+                    </Link>
+                </div>
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -81,6 +94,31 @@ export default function Index({ incidents, filters, stats, severities, statuses 
                         <div className="mt-1 text-2xl font-semibold text-white">{stats[status] ?? 0}</div>
                     </div>
                 ))}
+            </div>
+
+            <div className="mt-4 grid gap-3 lg:grid-cols-[1fr_2fr]">
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+                    <div className="text-xs text-zinc-500">Mean time to resolve</div>
+                    <div className="mt-1 text-2xl font-semibold text-white">
+                        {mttr > 0 ? `${mttr.toFixed(1)}h` : '—'}
+                    </div>
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+                    <div className="text-xs text-zinc-500">Incidents reported · last 14 days</div>
+                    <div className="mt-3 flex h-16 items-end gap-1">
+                        {daily.map((entry) => {
+                            const max = Math.max(...daily.map((item) => item.count), 1);
+                            return (
+                                <div
+                                    key={entry.day}
+                                    title={`${entry.day}: ${entry.count}`}
+                                    className="flex-1 rounded-sm bg-red-500/60 transition hover:bg-red-400"
+                                    style={{ height: `${Math.max(4, (entry.count / max) * 100)}%` }}
+                                />
+                            );
+                        })}
+                    </div>
+                </div>
             </div>
 
             <Form action="/app" method="get" className="mt-6 flex flex-wrap items-center gap-2">

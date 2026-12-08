@@ -29,6 +29,25 @@ func (i *Incident) Number() string {
 	return fmt.Sprintf("INC-%04d", i.ID)
 }
 
+var severityRank = map[string]int{SeverityCritical: 4, SeverityHigh: 3, SeverityMedium: 2, SeverityLow: 1}
+
+func SeverityRank(severity string) int {
+	return severityRank[severity]
+}
+
+func SLAWindow(severity string) time.Duration {
+	switch severity {
+	case SeverityCritical:
+		return 4 * time.Hour
+	case SeverityHigh:
+		return 8 * time.Hour
+	case SeverityMedium:
+		return 24 * time.Hour
+	default:
+		return 72 * time.Hour
+	}
+}
+
 var transitions = map[string][]string{
 	StatusOpen:          {StatusAcknowledged, StatusResolved},
 	StatusAcknowledged:  {StatusInvestigating, StatusResolved},
@@ -65,11 +84,12 @@ type Incident struct {
 	CreatedAt      time.Time  `json:"created_at" search:"filterable,sortable"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 
-	Team     *Team      `json:"team,omitzero" model:"belongs_to"`
-	User     *User      `json:"user,omitzero" model:"belongs_to"`
-	Assignee *User      `json:"assignee,omitzero" model:"belongs_to"`
-	Comments []Comment  `json:"comments,omitzero" model:"has_many"`
-	Activity []Activity `json:"activity,omitzero" model:"has_many"`
+	Team     *Team         `json:"team,omitzero" model:"belongs_to"`
+	User     *User         `json:"user,omitzero" model:"belongs_to"`
+	Assignee *User         `json:"assignee,omitzero" model:"belongs_to"`
+	Comments []Comment     `json:"comments,omitzero" model:"has_many"`
+	Activity []Activity    `json:"activity,omitzero" model:"has_many"`
+	Tags     []IncidentTag `json:"tags,omitzero" model:"has_many"`
 }
 
 func (i *Incident) IsOpen() bool {

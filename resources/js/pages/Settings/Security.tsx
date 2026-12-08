@@ -1,5 +1,7 @@
 import { Form } from '@inertiajs/react';
 
+import ConfirmButton from '../../components/ConfirmButton';
+
 import AppLayout from '../../layouts/AppLayout';
 import { buttonClass, Field, inputClass } from '../../components/form';
 
@@ -83,7 +85,7 @@ export default function Security() {
                         This removes your account and the teams you own. It cannot be undone.
                     </p>
                     <Form action="/settings/account" method="delete" className="mt-3 flex flex-wrap items-end gap-3">
-                        {({ processing, errors }) => (
+                        {({ errors }) => (
                             <>
                                 <div className="min-w-0 flex-1">
                                     <Field label="Password" error={errors.password}>
@@ -95,13 +97,12 @@ export default function Security() {
                                         />
                                     </Field>
                                 </div>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
+                                <ConfirmButton
+                                    confirmLabel="Yes, delete my account"
                                     className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300 transition hover:bg-red-500/20"
                                 >
                                     Delete my account
-                                </button>
+                                </ConfirmButton>
                             </>
                         )}
                     </Form>

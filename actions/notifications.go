@@ -3,6 +3,7 @@ package actions
 import (
 	"context"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/event"
 	"go.laravel.com/model"
@@ -14,12 +15,29 @@ import (
 func RecordActivity(ctx context.Context, incident *models.Incident, userID int64, action, description string) error {
 	activity := models.Activity{
 		IncidentID:  incident.ID,
+		TeamID:      &incident.TeamID,
 		UserID:      userID,
 		Action:      action,
 		Description: description,
 	}
+	if err := model.Create(ctx, &activity); err != nil {
+		return err
+	}
 
-	return model.Create(ctx, &activity)
+	actorName := ""
+	if user := auth.User[models.User](ctx); user != nil {
+		actorName = user.Name
+	}
+
+	return event.Dispatch(ctx, events.ActivityRecorded{
+		ActivityID:     activity.ID,
+		TeamID:         incident.TeamID,
+		IncidentID:     incident.ID,
+		IncidentNumber: incident.Number(),
+		UserName:       actorName,
+		Action:         action,
+		Description:    description,
+	})
 }
 
 // NotifyTeam creates an in-app notification for every team member except the actor.

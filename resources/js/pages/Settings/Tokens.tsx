@@ -1,5 +1,7 @@
 import { Form, usePage } from '@inertiajs/react';
 
+import CopyButton from '../../components/CopyButton';
+
 import { formatDate } from '../../components/ui';
 import AppLayout from '../../layouts/AppLayout';
 import type { APIToken, SharedProps } from '../../types';
@@ -10,7 +12,8 @@ interface Props {
 }
 
 export default function Tokens({ tokens }: Props) {
-    const { token } = usePage<SharedProps>().props;
+    const { token, auth } = usePage<SharedProps>().props;
+    const user = auth?.user;
 
     return (
         <AppLayout>
@@ -26,14 +29,23 @@ export default function Tokens({ tokens }: Props) {
                 {typeof token === 'string' && token !== '' && (
                     <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
                         <p className="text-sm text-amber-200">Copy your new token now, it won't be shown again:</p>
-                        <code className="mt-2 block break-all rounded-lg bg-zinc-950 px-3 py-2 text-sm text-amber-300">
-                            {token}
-                        </code>
+                        <div className="mt-2 flex items-start gap-2 rounded-lg bg-zinc-950 px-3 py-2">
+                            <code className="min-w-0 flex-1 break-all text-sm text-amber-300">{token}</code>
+                            <CopyButton value={token} />
+                        </div>
                     </div>
                 )}
 
                 <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
                     <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Create a token</h2>
+                    {!user?.email_verified_at && (
+                        <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+                            Verify your email first.{' '}
+                            <a href="/email/verify" className="underline underline-offset-4">
+                                Resend the link
+                            </a>
+                        </p>
+                    )}
                     <Form action="/settings/tokens" method="post" className="mt-3 flex flex-wrap items-end gap-3">
                         {({ processing, errors }) => (
                             <>

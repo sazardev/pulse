@@ -45,6 +45,7 @@ export interface Comment {
 export interface Activity {
     id: number;
     incident_id: number;
+    team_id: number | null;
     user_id: number;
     action: string;
     description: string;
@@ -68,6 +69,12 @@ export interface APIToken {
     created_at: string;
 }
 
+export interface IncidentTag {
+    id: number;
+    incident_id: number;
+    tag: string;
+}
+
 export interface Incident {
     id: number;
     team_id: number;
@@ -86,6 +93,7 @@ export interface Incident {
     updated_at: string;
     user?: User;
     assignee?: User;
+    tags?: IncidentTag[];
 }
 
 export interface Paginated<T> {
@@ -98,6 +106,22 @@ export interface Paginated<T> {
     to: number | null;
     prev_page_url: string | null;
     next_page_url: string | null;
+}
+
+export interface Attachment {
+    id: number;
+    incident_id: number;
+    user_id: number;
+    name: string;
+    mime: string;
+    size: number;
+    created_at: string;
+    user?: User;
+}
+
+export interface DailyCount {
+    day: string;
+    count: number;
 }
 
 export interface SharedProps {

@@ -154,3 +154,16 @@ func TestOnboardingRequiresATeam(t *testing.T) {
 	client.ActingAs(&user).From("/onboarding").Post("/onboarding", url.Values{}).
 		AssertRedirectBackWithErrors("team")
 }
+
+func TestEmailsAreNormalized(t *testing.T) {
+	client := tests.New(t)
+
+	client.Post("/register", url.Values{
+		"name":                  {"Case Test"},
+		"email":                 {"Mixed.Case@Example.com"},
+		"password":              {"secret-password"},
+		"password_confirmation": {"secret-password"},
+	}).AssertRedirect("/onboarding")
+
+	client.AssertDatabaseHas("users", map[string]any{"email": "mixed.case@example.com"})
+}

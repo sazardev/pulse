@@ -1,0 +1,15 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>An incident needs you</h1>
+<p>Hi {{.Assignee}}, you've been assigned to <strong>{{.Incident.Title}}</strong>.</p>
+
+{{template "mail::panel" (render "meta" .)}}
+
+{{template "mail::button" (dict "Label" "Open the incident" "URL" .URL)}}
+{{end}}
+
+{{define "meta"}}
+Severity: {{.Incident.Severity}}<br>
+Status: {{.Incident.Status}}
+{{end}}

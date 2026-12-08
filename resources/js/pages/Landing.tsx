@@ -16,7 +16,6 @@ import {
     MessageSquare,
     MessagesSquare,
     Search,
-    Send,
     Server,
     ShieldCheck,
     Siren,

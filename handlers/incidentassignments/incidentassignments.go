@@ -3,12 +3,14 @@ package incidentassignments
 import (
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/mails"
 	"app/models"
 )
 
@@ -60,9 +62,15 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	url := "/incidents/" + itoa(incident.ID)
 	if assignee.ID != user.ID {
-		url := "/incidents/" + itoa(incident.ID)
 		if err := actions.NotifyTeam(r, incident.TeamID, user.ID, "assignment", user.Name+" assigned you an incident: "+incident.Title, url); err != nil {
+			return web.Fail(err)
+		}
+	}
+
+	if assignee.ID != user.ID {
+		if err := mail.To(assignee.MailAddress()).Queue(r, mails.IncidentAssigned{Incident: incident, URL: url, Assignee: assignee.Name}); err != nil {
 			return web.Fail(err)
 		}
 	}

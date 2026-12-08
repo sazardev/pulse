@@ -1,5 +1,5 @@
 import { Form, Link } from '@inertiajs/react';
-import { ArrowRight, Check, Siren } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 
 import ThemeToggle from '../../components/ThemeToggle';
 import { buttonClass, Field, inputClass } from '../../components/form';

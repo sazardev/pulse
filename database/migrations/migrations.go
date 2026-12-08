@@ -24,4 +24,8 @@ var All = []db.Migration{
 	{Name: "2026_12_07_182952_create_message_reactions_table", Run: createMessageReactionsTable},
 	{Name: "2026_12_07_185604_add_search_and_escalation_to_incidents_table", Run: addSearchAndEscalationToIncidentsTable},
 	{Name: "2026_12_07_193922_add_social_login_to_users_table", Run: addSocialLoginToUsersTable},
+	{Name: "2026_12_08_011526_create_incident_watchers_table", Run: createIncidentWatchersTable},
+	{Name: "2026_12_08_011530_create_attachments_table", Run: createAttachmentsTable},
+	{Name: "2026_12_08_021704_create_incident_tags_table", Run: createIncidentTagsTable},
+	{Name: "2026_12_08_050015_add_team_to_activities_table", Run: addTeamToActivitiesTable},
 }
