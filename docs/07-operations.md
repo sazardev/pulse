@@ -82,9 +82,10 @@ Cloudflare no puede ejecutar este backend en Workers: el plan gratis se usa para
 
 | Workflow | Disparador | Qué hace |
 |---|---|---|
-| `tests.yml` | push / PR | Postgres 17 de servicio, `go vet`, formato, `go test`, build y typecheck del frontend |
+| `tests.yml` | push / PR | Postgres 17 de servicio, `go vet`, formato, `go test -race`, cobertura (~71% del código con `-coverpkg`), fuzz smoke (10s por objetivo), benchmarks smoke, build y typecheck del frontend |
 | `lint.yml` | push / PR | `golangci-lint` (incluye `gosec`), `govulncheck` y escaneo de secretos con `gitleaks` |
 | `deploy.yml` | tag `v*` o manual | Despliega en esta máquina vía runner self-hosted |
+| `release.yml` | tag `v*` | Crea la GitHub Release con notas generadas |
 
 **Runner self-hosted**: `pulse-local` (servicio de usuario `actions-runner.service`, `~/actions-runner`), etiquetas `self-hosted`, `pulse`. El workflow de deploy ejecuta `deploy/cloudflare/deploy.sh [ref]`, que hace fetch del ref, build, migraciones, reinicio del servicio y health-check; si la app no responde, **revierte** al ref anterior y lo reconstruye.
 
@@ -97,6 +98,16 @@ Despliegue manual equivalente:
 ```
 
 **Dependencias y seguridad**: `dependabot.yml` abre PRs semanales para Go, npm y GitHub Actions; los escaneos de vulnerabilidades y secretos corren en cada push.
+
+**Fuzzing y benchmarks** en local:
+
+```bash
+go test -fuzz=FuzzExtractMentions -fuzztime=30s ./actions
+go test -fuzz=FuzzSafeName -fuzztime=30s ./handlers/attachments
+go test -bench=. -run='^$' ./actions ./tests/feature
+```
+
+**Protección de rama**: GitHub exige GitHub Pro para proteger ramas en repositorios privados; si el repo se hace público (o se sube a Pro), se pueden marcar los checks de tests/lint como obligatorios.
 
 ## Primer arranque desde cero
 
