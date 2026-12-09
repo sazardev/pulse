@@ -18,7 +18,7 @@ jobs:
   deploy:
     runs-on: [self-hosted, pulse]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Deploy
         run: ./deploy/cloudflare/deploy.sh "${{ inputs.ref || github.ref_name }}"
