@@ -142,7 +142,7 @@ func safeName(name string) string {
 
 		return char
 	}, name)
-	if name == "" || name == "." {
+	if name == "" || name == "." || name == ".." || name == "/" {
 		return "attachment"
 	}
 

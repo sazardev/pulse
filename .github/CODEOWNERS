@@ -1,0 +1,6 @@
+# Default owner for everything in the repo.
+* @sazardev
+
+# Infra and deploy files deserve extra eyes.
+/deploy/ @sazardev
+/.github/workflows/ @sazardev
