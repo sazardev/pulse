@@ -112,7 +112,8 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if attachment.UserID != user.ID && !(member && (role == models.RoleOwner || role == models.RoleAdmin)) {
+	isManager := member && (role == models.RoleOwner || role == models.RoleAdmin)
+	if attachment.UserID != user.ID && !isManager {
 		return web.Abort(403)
 	}
 

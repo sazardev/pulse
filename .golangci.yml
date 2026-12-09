@@ -14,6 +14,12 @@ linters:
   exclusions:
     paths:
       - node_modules
+    rules:
+      # Tests may use primitives the framework itself uses (like sha1 for
+      # email-verification hashes) and never ship to production.
+      - path: _test\.go
+        linters:
+          - gosec
 
 formatters:
   enable:
