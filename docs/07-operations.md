@@ -78,6 +78,26 @@ Nota: los servicios de usuario arrancan al iniciar sesión. Para que corran sin 
 
 Cloudflare no puede ejecutar este backend en Workers: el plan gratis se usa para el túnel (TLS, DDoS, WebSockets) y la app vive en la máquina.
 
+## Automatización (CI/CD)
+
+| Workflow | Disparador | Qué hace |
+|---|---|---|
+| `tests.yml` | push / PR | Postgres 17 de servicio, `go vet`, formato, `go test`, build y typecheck del frontend |
+| `lint.yml` | push / PR | `golangci-lint` (incluye `gosec`), `govulncheck` y escaneo de secretos con `gitleaks` |
+| `deploy.yml` | tag `v*` o manual | Despliega en esta máquina vía runner self-hosted |
+
+**Runner self-hosted**: `pulse-local` (servicio de usuario `actions-runner.service`, `~/actions-runner`), etiquetas `self-hosted`, `pulse`. El workflow de deploy ejecuta `deploy/cloudflare/deploy.sh [ref]`, que hace fetch del ref, build, migraciones, reinicio del servicio y health-check; si la app no responde, **revierte** al ref anterior y lo reconstruye.
+
+Despliegue manual equivalente:
+
+```bash
+./deploy/cloudflare/deploy.sh main
+# o forzar un tag:
+./deploy/cloudflare/deploy.sh v0.6.0
+```
+
+**Dependencias y seguridad**: `dependabot.yml` abre PRs semanales para Go, npm y GitHub Actions; los escaneos de vulnerabilidades y secretos corren en cada push.
+
 ## Primer arranque desde cero
 
 ```bash

@@ -10,6 +10,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
 [![tests](https://github.com/sazardev/pulse/actions/workflows/tests.yml/badge.svg)](https://github.com/sazardev/pulse/actions/workflows/tests.yml)
+[![lint & security](https://github.com/sazardev/pulse/actions/workflows/lint.yml/badge.svg)](https://github.com/sazardev/pulse/actions/workflows/lint.yml)
 [![GitHub last commit](https://img.shields.io/github/last-commit/sazardev/pulse?logo=github&label=last%20commit)](https://github.com/sazardev/pulse)
 [![GitHub stars](https://img.shields.io/github/stars/sazardev/pulse?logo=github)](https://github.com/sazardev/pulse)
 [![GitHub issues](https://img.shields.io/github/issues/sazardev/pulse)](https://github.com/sazardev/pulse)
